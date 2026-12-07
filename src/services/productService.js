@@ -22,7 +22,7 @@ export const productService = {
 
     return listPaginated('products', {
       select:
-        '*, brands(id, name), category:categories!products_category_id_fkey(id, name), subcategory:categories!products_subcategory_id_fkey(id, name), product_variants(id, sku, mrp, selling_price, sale_price, is_active), product_images(id, storage_path, is_primary, sort_order)',
+        '*, brands(id, name), category:categories!products_category_id_fkey(id, name), subcategory:categories!products_subcategory_id_fkey(id, name), product_variants(id, sku, mrp, selling_price, sale_price, is_active), product_images(id, storage_path, public_url, is_primary, sort_order)',
       page,
       pageSize,
       ...orderConfig,
@@ -64,7 +64,11 @@ export const productService = {
           .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
           .map(async (img) => ({
             ...img,
-            signed_url: img.storage_path ? await getSignedAssetUrl(img.storage_path) : img.public_url,
+            signed_url:
+              img.public_url ||
+              (img.storage_path && !img.storage_path.startsWith('local/') && !img.storage_path.startsWith('external/')
+                ? await getSignedAssetUrl(img.storage_path)
+                : ''),
           }))
       );
     }
@@ -219,13 +223,16 @@ export const productService = {
     if (isPrimary) {
       await client.from('product_images').update({ is_primary: false }).eq('product_id', productId);
     }
+    const pseudoStoragePath = cleanUrl.startsWith('/')
+      ? `local/${cleanUrl.replace(/^\/+/, '')}`
+      : `external/${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const data = unwrap(
       await client
         .from('product_images')
         .insert({
           product_id: productId,
           variant_id: variantId || null,
-          storage_path: null,
+          storage_path: pseudoStoragePath,
           public_url: cleanUrl,
           alt_text: altText,
           sort_order: sortOrder,
@@ -288,6 +295,7 @@ export const productService = {
         .from('product_images')
         .update({
           storage_path: uploaded.path,
+          public_url: null,
           mime_type: uploaded.mimeType,
           file_size_bytes: uploaded.fileSizeBytes,
         })
@@ -295,7 +303,12 @@ export const productService = {
         .select()
         .single()
     );
-    if (image.storage_path && image.storage_path !== uploaded.path) {
+    if (
+      image.storage_path &&
+      image.storage_path !== uploaded.path &&
+      !image.storage_path.startsWith('local/') &&
+      !image.storage_path.startsWith('external/')
+    ) {
       await removeStorageAsset(image.storage_path).catch(() => {});
     }
     await logAdminAction('product_image.replace', 'product_images', image.id, `Replaced product image ${image.id}`);
@@ -323,7 +336,7 @@ export const productService = {
   async deleteProductImage(image) {
     const client = requireClient();
     unwrap(await client.from('product_images').delete().eq('id', image.id));
-    if (image.storage_path) {
+    if (image.storage_path && !image.storage_path.startsWith('local/') && !image.storage_path.startsWith('external/')) {
       await removeStorageAsset(image.storage_path).catch(() => {});
     }
     await logAdminAction('product_image.delete', 'product_images', image.id, `Removed product image ${image.id}`);
