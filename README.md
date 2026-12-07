@@ -1,4 +1,4 @@
-# zovii
+# Zovii
 
 **ZOVII — Shop Happy, Live Happy.**
 
