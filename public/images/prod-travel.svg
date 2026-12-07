@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Olive sage waxed canvas and leather weekender travel duffel bag">
+  <defs>
+    <radialGradient id="trBg" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#FBF9F5" />
+      <stop offset="100%" stop-color="#ECE5DA" />
+    </radialGradient>
+    <linearGradient id="duffelCanvas" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6B7864" />
+      <stop offset="55%" stop-color="#556150" />
+      <stop offset="100%" stop-color="#434D3E" />
+    </linearGradient>
+    <linearGradient id="saddleTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9A5C3D" />
+      <stop offset="100%" stop-color="#7A4429" />
+    </linearGradient>
+    <filter id="trShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="15" />
+    </filter>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#trBg)" />
+  <ellipse cx="400" cy="604" rx="255" ry="26" fill="#24231F" opacity="0.16" filter="url(#trShadow)" />
+
+  <!-- Shoulder Carry Strap Arch -->
+  <path d="M174 338 C174 206 276 168 400 168 C524 168 626 206 626 338" fill="none" stroke="#454E40" stroke-width="14" stroke-linecap="round" />
+
+  <!-- Main Canvas Duffel Body -->
+  <rect x="148" y="294" width="504" height="292" rx="64" fill="url(#duffelCanvas)" stroke="#3D4638" stroke-width="2.5" />
+
+  <!-- Reinforced Leather Base Boot -->
+  <path d="M150 512 L650 512 L646 544 C640 572 612 586 576 586 L224 586 C188 586 160 572 154 544 Z" fill="url(#saddleTrim)" />
+
+  <!-- Vertical Leather Harness Straps -->
+  <rect x="272" y="294" width="28" height="292" fill="url(#saddleTrim)" />
+  <rect x="500" y="294" width="28" height="292" fill="url(#saddleTrim)" />
+
+  <!-- Rolled Leather Grab Handles -->
+  <path d="M286 294 C286 218 514 218 514 294" fill="none" stroke="#854B2F" stroke-width="16" stroke-linecap="round" />
+
+  <!-- Center Zipper Pocket & Brass Hardware -->
+  <line x1="202" y1="296" x2="598" y2="296" stroke="#DFC080" stroke-width="5" />
+  <rect x="332" y="388" width="136" height="96" rx="14" fill="#4C5747" stroke="#3B4437" stroke-width="2" />
+  <rect x="382" y="370" width="36" height="18" rx="4" fill="#DFC080" />
+
+  <!-- Companion Passport Wallet -->
+  <g transform="translate(566, 474) rotate(8)">
+    <rect x="0" y="0" width="96" height="128" rx="10" fill="#8C5234" stroke="#683B24" stroke-width="2" />
+    <circle cx="48" cy="54" r="14" fill="none" stroke="#E0C489" stroke-width="2" />
+  </g>
+
+  <text x="400" y="704" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#6E6B63">CANVAS WEEKENDER DUFFEL</text>
+</svg>

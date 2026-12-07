@@ -1,0 +1,32 @@
+import React from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { CheckCircle2 } from 'lucide-react';
+import { usePageMetadata } from '../../utils/seo';
+import { Button } from '../../components/ui/Button';
+
+export function OrderSuccessPage() {
+  usePageMetadata({ title: 'Order Confirmed' });
+  const { orderId } = useParams();
+  const location = useLocation();
+  const orderNumber = location.state?.orderNumber;
+
+  return (
+    <div className="mx-auto max-w-lg px-4 py-16 text-center space-y-5">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E2EDE5] text-success">
+        <CheckCircle2 className="h-8 w-8" />
+      </div>
+      <h1 className="font-serif text-3xl font-medium text-ink">Thank You for Your Order</h1>
+      <p className="text-sm text-ink-muted">
+        {orderNumber ? `Order ${orderNumber} has been placed.` : 'Your order has been placed.'} We have reserved your items and recorded your order timeline.
+      </p>
+      <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <Link to={`/account/orders/${orderId}`}>
+          <Button>Track Order</Button>
+        </Link>
+        <Link to="/shop">
+          <Button variant="secondary">Continue Shopping</Button>
+        </Link>
+      </div>
+    </div>
+  );
+}

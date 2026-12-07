@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Tailored sage linen midi wrap dress on minimalist wooden hanger">
+  <defs>
+    <radialGradient id="wdBg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#FBF9F5" />
+      <stop offset="100%" stop-color="#EFE7DC" />
+    </radialGradient>
+    <linearGradient id="dressSage" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#76846F" />
+      <stop offset="55%" stop-color="#5E6B58" />
+      <stop offset="100%" stop-color="#4A5545" />
+    </linearGradient>
+    <linearGradient id="dressShade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4F5B4A" />
+      <stop offset="100%" stop-color="#697762" />
+    </linearGradient>
+    <filter id="wdShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#wdBg)" />
+  <ellipse cx="400" cy="640" rx="185" ry="20" fill="#24231F" opacity="0.12" filter="url(#wdShadow)" />
+
+  <!-- Brass Hook & Natural Oak Hanger -->
+  <path d="M400 104 C400 82 424 76 424 94 C424 108 400 112 400 132" fill="none" stroke="#9B8360" stroke-width="5" stroke-linecap="round" />
+  <path d="M250 184 L400 134 L550 184 C558 187 558 198 548 198 L252 198 C242 198 242 187 250 184 Z" fill="#C7A683" stroke="#9E7E5E" stroke-width="2" />
+
+  <!-- Shoulder Straps & Draped Bodice -->
+  <path d="M312 178 L342 178 L352 252 L316 258 Z" fill="url(#dressSage)" />
+  <path d="M488 178 L458 178 L448 252 L484 258 Z" fill="url(#dressSage)" />
+
+  <!-- Wrap Bodice V-Neck -->
+  <path d="M316 256 L398 336 L484 256 L472 344 L328 344 Z" fill="url(#dressSage)" />
+  <path d="M342 256 L402 326 L464 256 L448 256 L402 308 L354 256 Z" fill="#465141" opacity="0.35" />
+
+  <!-- Linen Waist Tie -->
+  <rect x="322" y="338" width="156" height="22" rx="4" fill="#4B5646" />
+  <path d="M412 356 L444 436 L422 442 L398 360 Z" fill="#5A6654" stroke="#424B3D" stroke-width="1.5" />
+  <path d="M410 356 L388 424 L370 416 L396 356 Z" fill="#6D7A66" stroke="#424B3D" stroke-width="1.5" />
+
+  <!-- Pleated Midi Skirt -->
+  <path d="M324 360 L476 360 L548 614 C484 628 420 626 400 622 C356 628 296 624 252 612 Z" fill="url(#dressSage)" />
+  <path d="M362 360 L334 622 L386 624 L388 360 Z" fill="url(#dressShade)" opacity="0.45" />
+  <path d="M438 360 L466 620 L516 616 L458 360 Z" fill="#434D3E" opacity="0.28" />
+
+  <text x="400" y="704" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#6E6B63">LINEN MIDI WRAP DRESS</text>
+</svg>

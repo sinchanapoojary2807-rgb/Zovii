@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Brushed gold minimalist hoop earrings and pendant necklace on ivory dish">
+  <defs>
+    <radialGradient id="jwBg" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#FBF9F5" />
+      <stop offset="100%" stop-color="#EDE4D8" />
+    </radialGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5C88B" />
+      <stop offset="50%" stop-color="#C9A25D" />
+      <stop offset="100%" stop-color="#A67E3B" />
+    </linearGradient>
+    <filter id="jwShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#jwBg)" />
+  <ellipse cx="400" cy="586" rx="225" ry="38" fill="#24231F" opacity="0.14" filter="url(#jwShadow)" />
+
+  <!-- Handcrafted Matte Ivory Ceramic Trinket Dish -->
+  <ellipse cx="400" cy="496" rx="236" ry="86" fill="#FAF6EE" stroke="#D1C6B5" stroke-width="3" />
+  <ellipse cx="400" cy="490" rx="194" ry="64" fill="#EFE8DC" stroke="#DFD5C6" stroke-width="1.5" />
+
+  <!-- Fine Gold Chain & Coin Pendant -->
+  <path d="M276 236 C284 368 338 424 400 424 C462 424 516 368 524 236" fill="none" stroke="url(#goldRim)" stroke-width="4" stroke-linecap="round" />
+  <circle cx="400" cy="426" r="5" fill="#C9A25D" />
+  <circle cx="400" cy="466" r="36" fill="url(#goldRim)" stroke="#9B7635" stroke-width="2" />
+  <circle cx="400" cy="466" r="24" fill="none" stroke="#F6E5BD" stroke-width="1.5" opacity="0.8" />
+
+  <!-- Sculptural Brushed 18k Gold Hoop Earrings -->
+  <g transform="translate(274, 496) rotate(-18)">
+    <circle cx="0" cy="0" r="38" fill="none" stroke="url(#goldRim)" stroke-width="12" />
+    <path d="M-26 -24 A38 38 0 0 1 16 -34" fill="none" stroke="#F8E9C4" stroke-width="3" stroke-linecap="round" />
+  </g>
+  <g transform="translate(526, 496) rotate(18)">
+    <circle cx="0" cy="0" r="38" fill="none" stroke="url(#goldRim)" stroke-width="12" />
+    <path d="M-16 -34 A38 38 0 0 1 26 -24" fill="none" stroke="#F8E9C4" stroke-width="3" stroke-linecap="round" />
+  </g>
+
+  <text x="400" y="704" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#6E6B63">18K VERMEIL HOOPS &amp; PENDANT</text>
+</svg>

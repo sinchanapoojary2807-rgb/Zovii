@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Minimalist titanium smartphone and wireless earbuds charging case">
+  <defs>
+    <radialGradient id="mobBg" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#FBF9F5" />
+      <stop offset="100%" stop-color="#EDE6DA" />
+    </radialGradient>
+    <linearGradient id="phoneFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A4842" />
+      <stop offset="50%" stop-color="#24231F" />
+      <stop offset="100%" stop-color="#3C3934" />
+    </linearGradient>
+    <linearGradient id="phoneScreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#596553" />
+      <stop offset="55%" stop-color="#3D4639" />
+      <stop offset="100%" stop-color="#24231F" />
+    </linearGradient>
+    <linearGradient id="budCase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAF7F0" />
+      <stop offset="100%" stop-color="#DDD4C5" />
+    </linearGradient>
+    <filter id="mobShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#mobBg)" />
+  <ellipse cx="350" cy="622" rx="145" ry="22" fill="#24231F" opacity="0.16" filter="url(#mobShadow)" />
+  <ellipse cx="556" cy="596" rx="88" ry="18" fill="#24231F" opacity="0.14" filter="url(#mobShadow)" />
+
+  <!-- Smartphone Body -->
+  <g transform="translate(215, 142) rotate(-3)">
+    <rect x="0" y="0" width="256" height="476" rx="38" fill="url(#phoneFrame)" stroke="#706B61" stroke-width="2.5" />
+    <rect x="11" y="11" width="234" height="454" rx="29" fill="url(#phoneScreen)" />
+    <!-- Subtle Wallpaper Geometric Arch -->
+    <path d="M11 320 C75 245 170 250 245 310 L245 436 C245 452 232 465 216 465 L40 465 C24 465 11 452 11 436 Z" fill="#899382" opacity="0.34" />
+    <circle cx="170" cy="175" r="56" fill="#D9BDB4" opacity="0.28" />
+    <!-- Dynamic Notch & Speaker -->
+    <rect x="90" y="22" width="76" height="18" rx="9" fill="#171614" />
+    <circle cx="151" cy="31" r="4" fill="#3B4237" />
+    <!-- Minimal Home Indicator -->
+    <rect x="86" y="446" width="84" height="4" rx="2" fill="#FBF9F5" opacity="0.65" />
+    <!-- Side Buttons -->
+    <rect x="-4" y="118" width="4" height="44" rx="2" fill="#5E5A52" />
+    <rect x="-4" y="174" width="4" height="44" rx="2" fill="#5E5A52" />
+    <rect x="256" y="136" width="4" height="62" rx="2" fill="#5E5A52" />
+  </g>
+
+  <!-- Companion Wireless Earbuds Case -->
+  <g transform="translate(474, 444) rotate(6)">
+    <rect x="0" y="0" width="152" height="132" rx="40" fill="url(#budCase)" stroke="#C8BEAE" stroke-width="2.5" />
+    <line x1="6" y1="48" x2="146" y2="48" stroke="#C5BAA8" stroke-width="2" />
+    <rect x="58" y="45" width="36" height="6" rx="3" fill="#B09F86" />
+    <circle cx="76" cy="76" r="4.5" fill="#596553" />
+  </g>
+
+  <text x="400" y="704" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#6E6B63">5G TITANIUM SMARTPHONE</text>
+</svg>

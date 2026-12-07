@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Stoneware coffee carafe and ceramic espresso cups set">
+  <defs>
+    <radialGradient id="ktBg" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#FBF9F5" />
+      <stop offset="100%" stop-color="#EBE3D6" />
+    </radialGradient>
+    <linearGradient id="ceramicBody" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FAF7F2" />
+      <stop offset="65%" stop-color="#E7DFD2" />
+      <stop offset="100%" stop-color="#D4C9B8" />
+    </linearGradient>
+    <linearGradient id="woodCollar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9A7856" />
+      <stop offset="50%" stop-color="#BA9772" />
+      <stop offset="100%" stop-color="#876646" />
+    </linearGradient>
+    <filter id="ktShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#ktBg)" />
+  <ellipse cx="320" cy="602" rx="135" ry="22" fill="#24231F" opacity="0.14" filter="url(#ktShadow)" />
+  <ellipse cx="540" cy="606" rx="115" ry="20" fill="#24231F" opacity="0.14" filter="url(#ktShadow)" />
+
+  <!-- Pour-Over Dripper & Glass/Stoneware Carafe -->
+  <g transform="translate(185, 162)">
+    <!-- Dripper Cone -->
+    <path d="M54 0 L206 0 L158 108 L102 108 Z" fill="url(#ceramicBody)" stroke="#C6BAA8" stroke-width="2" />
+    <!-- Carafe Vessel -->
+    <path d="M98 112 L162 112 L208 326 C214 378 188 424 130 424 C72 424 46 378 52 326 Z" fill="url(#ceramicBody)" stroke="#C6BAA8" stroke-width="2" />
+    <!-- Walnut Collar & Leather Tie -->
+    <path d="M88 184 L172 184 L178 232 L82 232 Z" fill="url(#woodCollar)" />
+    <circle cx="130" cy="208" r="7" fill="#596553" />
+    <!-- Ribbing Detail -->
+    <line x1="92" y1="24" x2="114" y2="96" stroke="#D5C9B7" stroke-width="2" />
+    <line x1="130" y1="24" x2="130" y2="96" stroke="#D5C9B7" stroke-width="2" />
+    <line x1="168" y1="24" x2="146" y2="96" stroke="#D5C9B7" stroke-width="2" />
+  </g>
+
+  <!-- Two Handcrafted Espresso Mugs -->
+  <g transform="translate(448, 438)">
+    <!-- Back Mug in Sage Glaze -->
+    <g transform="translate(76, -54)">
+      <path d="M88 34 C118 34 118 92 88 92" fill="none" stroke="#596553" stroke-width="11" stroke-linecap="round" />
+      <rect x="0" y="0" width="92" height="120" rx="18" fill="#596553" />
+      <ellipse cx="46" cy="8" rx="44" ry="8" fill="#778470" />
+    </g>
+    <!-- Front Mug in Ivory Stoneware -->
+    <path d="M96 42 C128 42 128 108 96 108" fill="none" stroke="#E0D7C8" stroke-width="12" stroke-linecap="round" />
+    <rect x="0" y="0" width="100" height="148" rx="22" fill="url(#ceramicBody)" stroke="#C6BAA8" stroke-width="2" />
+    <ellipse cx="50" cy="10" rx="48" ry="9" fill="#EFE9DE" />
+    <rect x="10" y="132" width="80" height="16" rx="4" fill="#C49E7A" />
+  </g>
+
+  <text x="400" y="704" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#6E6B63">STONEWARE BREW SET</text>
+</svg>

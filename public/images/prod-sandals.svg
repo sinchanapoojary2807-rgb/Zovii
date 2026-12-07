@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Handcrafted cognac leather dual-strap cushioned sandals">
+  <defs>
+    <radialGradient id="sdBg" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#FBF9F5" />
+      <stop offset="100%" stop-color="#EFE6D9" />
+    </radialGradient>
+    <linearGradient id="corkSole" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C8A983" />
+      <stop offset="100%" stop-color="#A8865F" />
+    </linearGradient>
+    <linearGradient id="leatherStrap" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9A5B3C" />
+      <stop offset="55%" stop-color="#7F462A" />
+      <stop offset="100%" stop-color="#64341D" />
+    </linearGradient>
+    <filter id="sdShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#sdBg)" />
+  <ellipse cx="400" cy="602" rx="240" ry="26" fill="#24231F" opacity="0.14" filter="url(#sdShadow)" />
+
+  <!-- Rear Pair Silhouette -->
+  <g transform="translate(-40, -34)" opacity="0.72">
+    <path d="M188 504 L608 504 C624 504 634 516 632 528 C628 544 612 552 590 552 L208 552 C188 552 178 538 182 522 Z" fill="url(#corkSole)" />
+    <path d="M294 420 L404 420 L432 504 L286 504 Z" fill="#8D5134" />
+    <path d="M446 438 L556 446 L568 504 L452 504 Z" fill="#8D5134" />
+  </g>
+
+  <!-- Primary Foreground Sandal -->
+  <g transform="translate(24, 24)">
+    <!-- Contoured Suede Footbed & Cork Midsole -->
+    <path d="M174 494 L622 494 C644 494 656 510 652 526 C648 544 628 554 600 554 L204 554 C182 554 166 538 168 518 Z" fill="url(#corkSole)" stroke="#9A7853" stroke-width="2" />
+    <path d="M192 552 L606 552 L598 568 L198 568 Z" fill="#2F2D28" />
+
+    <!-- Dual Leather Straps with Brushed Brass Buckles -->
+    <path d="M286 382 C314 374 374 378 408 398 L434 494 L276 494 Z" fill="url(#leatherStrap)" stroke="#552B17" stroke-width="2" />
+    <path d="M448 408 C478 402 536 410 564 428 L576 494 L446 494 Z" fill="url(#leatherStrap)" stroke="#552B17" stroke-width="2" />
+
+    <!-- Brushed Brass Buckles -->
+    <rect x="336" y="422" width="38" height="32" rx="6" fill="none" stroke="#DFC080" stroke-width="5" />
+    <rect x="490" y="438" width="36" height="30" rx="6" fill="none" stroke="#DFC080" stroke-width="5" />
+  </g>
+
+  <text x="400" y="704" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#6E6B63">COGNAC LEATHER SANDALS</text>
+</svg>

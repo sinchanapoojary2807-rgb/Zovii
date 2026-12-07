@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Linen hardcover journals and brushed brass pen on oak desk tray">
+  <defs>
+    <radialGradient id="stBg" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#FBF9F5" />
+      <stop offset="100%" stop-color="#ECE5DA" />
+    </radialGradient>
+    <linearGradient id="brassPen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#DFC186" />
+      <stop offset="50%" stop-color="#F6E5BD" />
+      <stop offset="100%" stop-color="#B8934D" />
+    </linearGradient>
+    <filter id="stShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#stBg)" />
+  <ellipse cx="400" cy="616" rx="235" ry="26" fill="#24231F" opacity="0.14" filter="url(#stShadow)" />
+
+  <!-- Bottom Oatmeal Linen Hardcover Journal -->
+  <g transform="translate(226, 204) rotate(-5)">
+    <rect x="0" y="0" width="290" height="394" rx="16" fill="#E3DACB" stroke="#C5B9A6" stroke-width="2.5" />
+    <rect x="0" y="0" width="32" height="394" rx="8" fill="#CFC4B2" />
+  </g>
+
+  <!-- Top Sage Linen Hardcover Journal -->
+  <g transform="translate(268, 174) rotate(4)">
+    <rect x="0" y="0" width="290" height="394" rx="16" fill="#596553" stroke="#434D3E" stroke-width="2.5" />
+    <rect x="0" y="0" width="32" height="394" rx="8" fill="#465141" />
+    <!-- Cream Belly Band & Bookmark Ribbon -->
+    <rect x="8" y="256" width="280" height="46" fill="#FBF9F5" opacity="0.92" />
+    <path d="M224 394 L224 446 L240 434 L256 446 L256 394 Z" fill="#C9A25D" />
+  </g>
+
+  <!-- Brushed Brass Fountain Pen -->
+  <g transform="translate(534, 212) rotate(16)">
+    <rect x="0" y="26" width="24" height="278" rx="10" fill="url(#brassPen)" stroke="#9A793C" stroke-width="1.5" />
+    <path d="M4 304 L12 342 L20 304 Z" fill="#2D2B27" />
+    <rect x="-3" y="42" width="6" height="88" rx="3" fill="#B68F48" />
+  </g>
+
+  <text x="400" y="704" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#6E6B63">LINEN JOURNAL &amp; BRASS PEN</text>
+</svg>

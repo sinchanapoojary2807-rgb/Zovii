@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Natural rubber yoga mat, cork blocks and matte insulated bottle">
+  <defs>
+    <radialGradient id="ftBg" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#FBF9F5" />
+      <stop offset="100%" stop-color="#ECE5DA" />
+    </radialGradient>
+    <linearGradient id="yogaMat" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6B7965" />
+      <stop offset="50%" stop-color="#596553" />
+      <stop offset="100%" stop-color="#475142" />
+    </linearGradient>
+    <linearGradient id="corkBlock" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D1B28A" />
+      <stop offset="100%" stop-color="#AE8D64" />
+    </linearGradient>
+    <filter id="ftShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#ftBg)" />
+  <ellipse cx="400" cy="602" rx="235" ry="26" fill="#24231F" opacity="0.14" filter="url(#ftShadow)" />
+
+  <!-- Natural Cork Yoga Blocks (Background Right) -->
+  <rect x="424" y="346" width="188" height="114" rx="14" fill="url(#corkBlock)" stroke="#9A7952" stroke-width="2" />
+  <rect x="404" y="458" width="208" height="122" rx="14" fill="url(#corkBlock)" stroke="#9A7952" stroke-width="2" />
+
+  <!-- Rolled Natural Rubber Yoga Mat -->
+  <g transform="translate(216, 154) rotate(-8)">
+    <rect x="0" y="28" width="152" height="414" rx="34" fill="url(#yogaMat)" stroke="#3F483B" stroke-width="2" />
+    <ellipse cx="76" cy="36" rx="74" ry="24" fill="#7D8B76" />
+    <ellipse cx="76" cy="36" rx="42" ry="12" fill="#465041" />
+    <!-- Cotton Carry Strap -->
+    <rect x="-2" y="138" width="156" height="24" rx="4" fill="#EFE8DC" stroke="#CFC4B2" stroke-width="1.5" />
+    <rect x="-2" y="312" width="156" height="24" rx="4" fill="#EFE8DC" stroke="#CFC4B2" stroke-width="1.5" />
+  </g>
+
+  <!-- Matte Charcoal Insulated Flask -->
+  <g transform="translate(332, 344)">
+    <rect x="30" y="0" width="52" height="32" rx="8" fill="#B8B1A5" />
+    <rect x="14" y="32" width="84" height="212" rx="24" fill="#2D2B27" />
+    <rect x="24" y="44" width="16" height="184" rx="8" fill="#42403B" opacity="0.6" />
+  </g>
+
+  <text x="400" y="704" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#6E6B63">YOGA MAT &amp; CORK SET</text>
+</svg>

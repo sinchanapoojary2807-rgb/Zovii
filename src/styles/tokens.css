@@ -1,0 +1,27 @@
+/* Warm Editorial Minimalism — Proposed Starting Tokens (ref/DESIGN.md) */
+:root {
+  --color-canvas: #F4F0EA;
+  --color-surface: #FBF9F5;
+  --color-surface-muted: #EAE4DC;
+  --color-text: #24231F;
+  --color-text-muted: #77736D;
+  --color-border: #DED8D0;
+  --color-sage: #899382;
+  --color-sage-dark: #596553;
+  --color-blush: #D9BDB4;
+  --color-taupe: #B9A99A;
+  --color-white: #FFFFFF;
+  --color-black: #171715;
+
+  /* Semantic feedback colors */
+  --color-success: #466B52;
+  --color-warning: #9A6B2F;
+  --color-error: #A4473D;
+  --color-info: #526B7A;
+  --color-focus: #345D85;
+
+  /* Motion */
+  --motion-fast: 140ms;
+  --motion-standard: 200ms;
+  --motion-smooth: 300ms;
+}

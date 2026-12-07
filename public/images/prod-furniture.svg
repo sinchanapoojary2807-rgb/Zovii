@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Scandinavian solid oak accent chair and woven boucle cushion">
+  <defs>
+    <radialGradient id="frBg" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#FBF9F5" />
+      <stop offset="100%" stop-color="#ECE4D8" />
+    </radialGradient>
+    <linearGradient id="oakWood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C8A682" />
+      <stop offset="50%" stop-color="#B08D68" />
+      <stop offset="100%" stop-color="#9A7855" />
+    </linearGradient>
+    <linearGradient id="boucleFabric" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAF6EE" />
+      <stop offset="100%" stop-color="#E3DACB" />
+    </linearGradient>
+    <filter id="frShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="15" />
+    </filter>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#frBg)" />
+  <ellipse cx="400" cy="634" rx="220" ry="24" fill="#24231F" opacity="0.14" filter="url(#frShadow)" />
+
+  <!-- Oak Frame Backrest & Legs -->
+  <path d="M236 172 C236 144 260 132 284 132 L516 132 C540 132 564 144 564 172 L584 612 L552 616 L536 446 L264 446 L248 616 L216 612 Z" fill="none" />
+  <!-- Back Support Legs -->
+  <path d="M254 198 L274 610" stroke="url(#oakWood)" stroke-width="24" stroke-linecap="round" />
+  <path d="M546 198 L526 610" stroke="url(#oakWood)" stroke-width="24" stroke-linecap="round" />
+  <!-- Front Tapered Oak Legs -->
+  <path d="M226 422 L202 620" stroke="url(#oakWood)" stroke-width="26" stroke-linecap="round" />
+  <path d="M574 422 L598 620" stroke="url(#oakWood)" stroke-width="26" stroke-linecap="round" />
+  <!-- Under-seat Stretcher Rail -->
+  <rect x="228" y="424" width="344" height="22" rx="6" fill="url(#oakWood)" />
+
+  <!-- Upholstered Boucle Backrest Cushion -->
+  <rect x="234" y="170" width="332" height="128" rx="34" fill="url(#boucleFabric)" stroke="#CEC3B2" stroke-width="2.5" />
+
+  <!-- Upholstered Boucle Seat Cushion -->
+  <rect x="206" y="346" width="388" height="86" rx="28" fill="url(#boucleFabric)" stroke="#CEC3B2" stroke-width="2.5" />
+
+  <!-- Throw Cushion in Muted Sage -->
+  <g transform="translate(274, 246) rotate(-8)">
+    <rect x="0" y="0" width="150" height="128" rx="24" fill="#596553" stroke="#475142" stroke-width="2" />
+    <line x1="20" y1="64" x2="130" y2="64" stroke="#7A8673" stroke-width="1.5" stroke-dasharray="4 4" />
+  </g>
+
+  <!-- Curved Oak Armrests -->
+  <path d="M224 316 C216 300 228 286 248 286 L310 286" fill="none" stroke="url(#oakWood)" stroke-width="22" stroke-linecap="round" />
+  <path d="M576 316 C584 300 572 286 552 286 L490 286" fill="none" stroke="url(#oakWood)" stroke-width="22" stroke-linecap="round" />
+
+  <text x="400" y="704" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="4" fill="#6E6B63">SOLID OAK LOUNGE CHAIR</text>
+</svg>
