@@ -1,10 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { settingsService } from '../../services/settingsService';
+import { paymentService } from '../../services/paymentService';
 import { useToast } from '../../app/providers/ToastProvider';
 import { usePermissions } from '../../hooks/usePermissions';
 import { PERMISSIONS } from '../../lib/permissions';
+import { validateGstin } from '../../utils/validators';
+import { formatDate } from '../../utils/formatters';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Card, CardHeader } from '../../components/ui/Card';
+import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { ErrorState } from '../../components/feedback/States';
 import { Checkbox, FormField, Input, Select, Textarea } from '../../components/forms/FormControls';
@@ -23,7 +27,10 @@ export function SettingsPage() {
     support_email: '',
     support_phone: '',
     business_address: '',
+    registered_state: '',
+    registered_pin_code: '',
     gstin: '',
+    website_url: '',
     currency_code: 'INR',
     currency_symbol: '₹',
     country_code: 'IN',
@@ -35,10 +42,11 @@ export function SettingsPage() {
     announcement_text: '',
     announcement_active: false,
     maintenance_mode: false,
-    shopping_config: { cod_enabled: true, min_order_amount: '0', allow_guest_cart: true, return_window_days: '7' },
+    shopping_config: { cod_enabled: true, online_payments_enabled: true, min_order_amount: '0', allow_guest_cart: true, return_window_days: '7' },
     notification_prefs: { email_orders: true, sms_alerts: false, admin_low_stock_alerts: true },
     legal_pages: { privacy_summary: '', terms_summary: '', shipping_summary: '', returns_summary: '' },
   });
+  const [gatewayDiag, setGatewayDiag] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -58,7 +66,10 @@ export function SettingsPage() {
           support_email: website.support_email || '',
           support_phone: website.support_phone || '',
           business_address: website.business_address || '',
+          registered_state: website.registered_state || '',
+          registered_pin_code: website.registered_pin_code || '',
           gstin: website.gstin || '',
+          website_url: website.website_url || '',
           currency_code: website.currency_code || 'INR',
           currency_symbol: website.currency_symbol || '₹',
           country_code: website.country_code || 'IN',
@@ -72,6 +83,7 @@ export function SettingsPage() {
           maintenance_mode: Boolean(website.maintenance_mode),
           shopping_config: {
             cod_enabled: website.shopping_config?.cod_enabled ?? true,
+            online_payments_enabled: website.shopping_config?.online_payments_enabled ?? true,
             min_order_amount: website.shopping_config?.min_order_amount ?? '0',
             allow_guest_cart: website.shopping_config?.allow_guest_cart ?? true,
             return_window_days: website.shopping_config?.return_window_days ?? '7',
@@ -98,11 +110,17 @@ export function SettingsPage() {
 
   useEffect(() => {
     load();
+    paymentService.getIntegrationDiagnostics().then(setGatewayDiag).catch(() => {});
   }, [load]);
 
   const handleSave = async (e) => {
     e.preventDefault();
     if (!canManage) return;
+    const gstErr = validateGstin(form.gstin);
+    if (gstErr) {
+      addToast({ type: 'error', title: 'Invalid GSTIN', message: gstErr });
+      return;
+    }
     setSaving(true);
     try {
       const updated = await settingsService.updateWebsiteSettings(websiteId, form);
@@ -146,7 +164,16 @@ export function SettingsPage() {
                 <Textarea id="st-addr" rows={2} value={form.business_address} disabled={!canManage || loading} onChange={(e) => setForm((f) => ({ ...f, business_address: e.target.value }))} />
               </FormField>
               <FormField label="GSTIN (If Applicable)" id="st-gstin">
-                <Input id="st-gstin" value={form.gstin} disabled={!canManage || loading} onChange={(e) => setForm((f) => ({ ...f, gstin: e.target.value }))} />
+                <Input id="st-gstin" value={form.gstin} disabled={!canManage || loading} onChange={(e) => setForm((f) => ({ ...f, gstin: e.target.value.toUpperCase() }))} placeholder="15-char GSTIN" />
+              </FormField>
+              <FormField label="Registered State" id="st-regstate">
+                <Input id="st-regstate" value={form.registered_state} disabled={!canManage || loading} onChange={(e) => setForm((f) => ({ ...f, registered_state: e.target.value }))} placeholder="Karnataka" />
+              </FormField>
+              <FormField label="Registered PIN Code" id="st-regpin">
+                <Input id="st-regpin" value={form.registered_pin_code} disabled={!canManage || loading} onChange={(e) => setForm((f) => ({ ...f, registered_pin_code: e.target.value }))} placeholder="560001" />
+              </FormField>
+              <FormField label="Canonical Website URL" id="st-weburl">
+                <Input id="st-weburl" value={form.website_url} disabled={!canManage || loading} onChange={(e) => setForm((f) => ({ ...f, website_url: e.target.value }))} placeholder="https://zovii.vercel.app" />
               </FormField>
               <FormField label="Country Code" id="st-country">
                 <Input id="st-country" value={form.country_code} disabled={!canManage || loading} onChange={(e) => setForm((f) => ({ ...f, country_code: e.target.value }))} />
@@ -187,6 +214,7 @@ export function SettingsPage() {
               </FormField>
             </div>
             <div className="flex flex-wrap gap-5">
+              <Checkbox id="st-rzp" label="Enable Online Payments (Razorpay)" disabled={!canManage || loading} checked={form.shopping_config.online_payments_enabled} onChange={(e) => setForm((f) => ({ ...f, shopping_config: { ...f.shopping_config, online_payments_enabled: e.target.checked } }))} />
               <Checkbox id="st-cod" label="Allow Cash on Delivery" disabled={!canManage || loading} checked={form.shopping_config.cod_enabled} onChange={(e) => setForm((f) => ({ ...f, shopping_config: { ...f.shopping_config, cod_enabled: e.target.checked } }))} />
               <Checkbox id="st-guest" label="Allow guest shopping cart" disabled={!canManage || loading} checked={form.shopping_config.allow_guest_cart} onChange={(e) => setForm((f) => ({ ...f, shopping_config: { ...f.shopping_config, allow_guest_cart: e.target.checked } }))} />
               <Checkbox id="st-emailord" label="Customer order emails" disabled={!canManage || loading} checked={form.notification_prefs.email_orders} onChange={(e) => setForm((f) => ({ ...f, notification_prefs: { ...f.notification_prefs, email_orders: e.target.checked } }))} />
@@ -212,6 +240,34 @@ export function SettingsPage() {
               )}
             </div>
           </Card>
+          {gatewayDiag && (
+            <Card>
+              <CardHeader
+                title="6. Razorpay Gateway & Webhook Diagnostics (Secrets-Safe)"
+                subtitle="Key secrets and webhook signing secrets live strictly in Supabase Edge Function secrets and are never readable in the browser."
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div className="rounded border border-border bg-canvas/40 p-3 space-y-1">
+                  <p className="font-semibold text-ink">Gateway Mode &amp; Public Key</p>
+                  <p className="text-ink-muted">Public Key ID: <span className="font-mono text-ink">{gatewayDiag.publicKeyId}</span></p>
+                  <div className="flex items-center gap-2 pt-0.5">
+                    <span>Environment:</span>
+                    <Badge tone={gatewayDiag.mode === 'live' ? 'success' : 'warning'}>{gatewayDiag.mode}</Badge>
+                  </div>
+                </div>
+                <div className="rounded border border-border bg-canvas/40 p-3 space-y-1">
+                  <p className="font-semibold text-ink">Webhook Endpoint &amp; Status</p>
+                  <p className="font-mono text-[11px] break-all text-ink-muted">{gatewayDiag.webhookUrl || 'Configure VITE_SUPABASE_URL'}</p>
+                  <p className="text-ink-muted">
+                    Last Webhook:{' '}
+                    {gatewayDiag.latestWebhook
+                      ? `${gatewayDiag.latestWebhook.event_type} (${gatewayDiag.latestWebhook.processing_status}) · ${formatDate(gatewayDiag.latestWebhook.received_at, true)}`
+                      : 'No events received yet'}
+                  </p>
+                </div>
+              </div>
+            </Card>
+          )}
         </form>
       )}
     </div>

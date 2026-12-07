@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { buildAppUrl } from './appUrl';
 
 export function usePageMetadata({ title, description, canonicalPath, jsonLd }) {
   useEffect(() => {
@@ -22,7 +23,7 @@ export function usePageMetadata({ title, description, canonicalPath, jsonLd }) {
         link.setAttribute('rel', 'canonical');
         document.head.appendChild(link);
       }
-      link.setAttribute('href', `${window.location.origin}${canonicalPath}`);
+      link.setAttribute('href', buildAppUrl(canonicalPath));
     }
 
     const scriptId = 'zovi-structured-data';

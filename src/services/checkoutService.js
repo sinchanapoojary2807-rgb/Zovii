@@ -1,6 +1,21 @@
 import { requireClient, unwrap } from './baseService';
 
 export const checkoutService = {
+  async getCheckoutPreferences() {
+    const client = requireClient();
+    const { data } = await client
+      .from('website_settings')
+      .select('shopping_config')
+      .limit(1)
+      .maybeSingle();
+    const cfg = data?.shopping_config || {};
+    return {
+      codEnabled: cfg.cod_enabled ?? true,
+      onlinePaymentsEnabled: cfg.online_payments_enabled ?? true,
+      minOrderAmount: Number(cfg.min_order_amount || 0),
+    };
+  },
+
   async validateCheckout({ shippingAddressId = null, deliveryMethod = 'standard', couponCode = '' } = {}) {
     const client = requireClient();
     return unwrap(

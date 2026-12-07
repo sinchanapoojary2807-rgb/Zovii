@@ -1,15 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
-import { CheckCircle2, ExternalLink, LogOut, MapPin, Package, Plus, Star, Trash2, User } from 'lucide-react';
+import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router-dom';
+import { CheckCircle2, CreditCard, ExternalLink, FileText, LogOut, MapPin, Package, Plus, Star, Trash2, User } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../app/providers/ToastProvider';
 import { customerAccountService } from '../../services/customerAccountService';
+import { loadRazorpayCheckout, paymentService } from '../../services/paymentService';
 import { usePageMetadata } from '../../utils/seo';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { validateIndianPhone, validateIndianPin } from '../../utils/validators';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState, ErrorState } from '../../components/feedback/States';
+import { InvoicePreviewModal } from '../../components/feedback/InvoicePreviewModal';
 import { Checkbox, FormField, Input } from '../../components/forms/FormControls';
 
 export const ORDER_TRACKING_STAGES = [
@@ -348,11 +350,16 @@ export function AccountOrdersPage() {
 export function AccountOrderDetailPage() {
   usePageMetadata({ title: 'Order Details' });
   const { orderId } = useParams();
+  const navigate = useNavigate();
+  const { addToast } = useToast();
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [retryingPay, setRetryingPay] = useState(false);
+  const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
 
-  useEffect(() => {
+  const loadDetail = useCallback(() => {
+    setLoading(true);
     customerAccountService
       .getMyOrderDetail(orderId)
       .then(setDetail)
@@ -360,13 +367,63 @@ export function AccountOrderDetailPage() {
       .finally(() => setLoading(false));
   }, [orderId]);
 
+  useEffect(() => {
+    loadDetail();
+  }, [loadDetail]);
+
   if (loading) return <p className="text-sm text-ink-muted">Loading order details...</p>;
   if (error) return <ErrorState message={error} />;
   if (!detail?.order) return <EmptyState title="Order not found" description="You may only view orders belonging to your account." />;
 
-  const { order, items, history, shipments } = detail;
+  const { order, items, history, shipments, payments = [], refunds = [], invoices = [] } = detail;
   const shipment = shipments?.[0] || null;
   const activeStage = getTrackingStageIndex(order.order_status, shipment?.status);
+  const activeInvoice = invoices?.[0] || null;
+  const canRetryPayment =
+    order.order_status === 'pending' &&
+    ['pending', 'failed'].includes(order.payment_status) &&
+    order.payment_provider === 'razorpay';
+
+  const handleRetryPayment = async () => {
+    setRetryingPay(true);
+    try {
+      const [RazorpaySDK, rzpOrder] = await Promise.all([
+        loadRazorpayCheckout(),
+        paymentService.createRazorpayOrder({ existingOrderId: order.id }),
+      ]);
+      const instance = new RazorpaySDK({
+        key: rzpOrder.keyId,
+        amount: rzpOrder.amountPaise,
+        currency: rzpOrder.currency || 'INR',
+        name: 'ZOVII',
+        description: `Retry Order ${rzpOrder.orderNumber}`,
+        order_id: rzpOrder.razorpayOrderId,
+        prefill: { name: rzpOrder.customerName, email: rzpOrder.customerEmail, contact: rzpOrder.customerPhone },
+        theme: { color: '#596553' },
+        modal: { ondismiss: () => setRetryingPay(false) },
+        handler: async (response) => {
+          try {
+            const ver = await paymentService.verifyRazorpayPayment({
+              orderId: order.id,
+              attemptId: rzpOrder.attemptId,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            addToast({ type: 'success', title: 'Payment verified', message: `Payment ID: ${ver.paymentId}` });
+            navigate(`/order-success/${order.id}`, { state: { orderNumber: order.order_number, paymentId: ver.paymentId, paymentStatus: ver.status } });
+          } catch (verErr) {
+            setRetryingPay(false);
+            addToast({ type: 'error', title: 'Verification failed', message: verErr.message });
+          }
+        },
+      });
+      instance.open();
+    } catch (err) {
+      setRetryingPay(false);
+      addToast({ type: 'error', title: 'Could not launch payment', message: err.message });
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -375,9 +432,19 @@ export function AccountOrderDetailPage() {
           <h2 className="font-serif text-2xl font-medium text-ink">Order {order.order_number}</h2>
           <p className="text-xs text-ink-muted">Placed on {formatDate(order.placed_at, true)}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge tone={order.order_status === 'cancelled' ? 'error' : 'sage'}>Order: {order.order_status}</Badge>
-          <Badge tone="neutral">Payment: {order.payment_status}</Badge>
+          <Badge tone={order.payment_status === 'paid' ? 'success' : 'neutral'}>Payment: {order.payment_status}</Badge>
+          {activeInvoice && (
+            <Button size="sm" variant="secondary" onClick={() => setInvoiceModalOpen(true)}>
+              <FileText className="h-3.5 w-3.5" /> Tax Invoice
+            </Button>
+          )}
+          {canRetryPayment && (
+            <Button size="sm" loading={retryingPay} onClick={handleRetryPayment}>
+              <CreditCard className="h-3.5 w-3.5" /> Retry Payment
+            </Button>
+          )}
         </div>
       </div>
 
@@ -454,6 +521,48 @@ export function AccountOrderDetailPage() {
           </ul>
         </div>
       )}
+
+      {(payments.length > 0 || refunds.length > 0) && (
+        <div className="rounded-lg border border-border bg-surface p-5 space-y-3">
+          <h3 className="font-serif text-lg font-medium text-ink">Payment &amp; Refund History</h3>
+          {payments.map((p) => (
+            <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-border bg-canvas/40 p-3 text-xs">
+              <div>
+                <p className="font-medium text-ink uppercase">{p.method || p.provider} · {p.status}</p>
+                <p className="font-mono text-[11px] text-ink-muted">Ref: {p.razorpay_payment_id || p.razorpay_order_id || '—'}</p>
+              </div>
+              <div className="text-right tabular-nums">
+                <p className="font-semibold text-ink">{formatCurrency((p.amount_paise || 0) / 100)}</p>
+                <p className="text-[11px] text-ink-muted">{formatDate(p.captured_at || p.created_at, true)}</p>
+              </div>
+            </div>
+          ))}
+          {refunds.map((rf) => (
+            <div key={rf.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#DFC79F] bg-[#F5EBDC]/50 p-3 text-xs">
+              <div>
+                <p className="font-medium text-ink">Refund {rf.refund_number} · {rf.status}</p>
+                <p className="text-[11px] text-ink-muted">{rf.reason}</p>
+              </div>
+              <span className="font-semibold tabular-nums">−{formatCurrency((rf.amount_paise || 0) / 100)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <InvoicePreviewModal
+        open={invoiceModalOpen}
+        onClose={() => setInvoiceModalOpen(false)}
+        invoiceDetail={
+          activeInvoice
+            ? {
+                invoice: { ...activeInvoice, orders: { order_number: order.order_number, payment_method_label: order.payment_method_label } },
+                items: activeInvoice.invoice_items || [],
+                taxBreakdowns: activeInvoice.invoice_tax_breakdowns || [],
+                creditNotes: [],
+              }
+            : null
+        }
+      />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { isSupabaseConfigured, normalizeSupabaseError, supabase } from '../../lib/supabase';
 import { checkPermission } from '../../lib/permissions';
+import { buildAppUrl } from '../../utils/appUrl';
 
 const AuthContext = createContext(null);
 
@@ -156,6 +157,7 @@ export function AuthProvider({ children }) {
       password,
       options: {
         data: { full_name: fullName || '' },
+        emailRedirectTo: buildAppUrl('/login'),
       },
     });
     if (error) {
@@ -181,7 +183,7 @@ export function AuthProvider({ children }) {
   const sendPasswordReset = async (email, redirectPath = '/reset-password') => {
     if (!supabase) throw new Error('Supabase is not configured.');
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}${redirectPath}`,
+      redirectTo: buildAppUrl(redirectPath),
     });
     if (error) throw error;
   };

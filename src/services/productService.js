@@ -186,6 +186,58 @@ export const productService = {
     return data;
   },
 
+  async setInitialVariantStock(variantId, quantity, reason = 'Opening stock on SKU creation') {
+    const qty = Math.max(0, Math.floor(Number(quantity) || 0));
+    if (!variantId || qty <= 0) return null;
+    const client = requireClient();
+    const { data: warehouses } = await client
+      .from('warehouses')
+      .select('id, code, is_default')
+      .eq('is_active', true)
+      .order('is_default', { ascending: false })
+      .limit(1);
+    const whId = warehouses?.[0]?.id;
+    if (!whId) return null;
+    return unwrap(
+      await client.rpc('adjust_inventory_stock', {
+        p_warehouse_id: whId,
+        p_variant_id: variantId,
+        p_movement_type: 'receipt',
+        p_quantity_delta: qty,
+        p_reason: reason,
+        p_reference_type: 'opening_stock',
+      })
+    );
+  },
+
+  async addProductImageByUrl(productId, { url, altText = '', isPrimary = false, sortOrder = 0, variantId = null } = {}) {
+    const cleanUrl = String(url || '').trim();
+    if (!cleanUrl || (!cleanUrl.startsWith('/') && !/^https?:\/\//i.test(cleanUrl))) {
+      throw new Error('Enter a valid https:// URL or /images/... path.');
+    }
+    const client = requireClient();
+    if (isPrimary) {
+      await client.from('product_images').update({ is_primary: false }).eq('product_id', productId);
+    }
+    const data = unwrap(
+      await client
+        .from('product_images')
+        .insert({
+          product_id: productId,
+          variant_id: variantId || null,
+          storage_path: null,
+          public_url: cleanUrl,
+          alt_text: altText,
+          sort_order: sortOrder,
+          is_primary: isPrimary,
+        })
+        .select()
+        .single()
+    );
+    await logAdminAction('product_image.url_added', 'product_images', data.id, `Linked image URL for product ${productId}`);
+    return { ...data, signed_url: cleanUrl };
+  },
+
   async bulkInsertVariants(variantsPayload) {
     const client = requireClient();
     const data = unwrap(await client.from('product_variants').insert(variantsPayload).select());

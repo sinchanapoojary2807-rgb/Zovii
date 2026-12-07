@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Download, Eye, Printer, Truck } from 'lucide-react';
+import { Download, Eye, FileText, Printer, Truck } from 'lucide-react';
 import { orderService } from '../../services/orderService';
+import { taxService } from '../../services/taxService';
+import { InvoicePreviewModal } from '../../components/feedback/InvoicePreviewModal';
 import { useToast } from '../../app/providers/ToastProvider';
 import { useDebounce } from '../../hooks/useDebounce';
 import { usePagination } from '../../hooks/usePagination';
@@ -33,6 +35,8 @@ export function OrdersPage() {
   const [statusForm, setStatusForm] = useState({ order_status: '', payment_status: '', fulfilment_status: '', note: '' });
   const [shipForm, setShipForm] = useState({ id: '', carrier_name: '', tracking_number: '', tracking_url: '', status: 'pending' });
   const [saving, setSaving] = useState(false);
+  const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
+  const [invoiceDetail, setInvoiceDetail] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -128,6 +132,25 @@ export function OrdersPage() {
       addToast({ type: 'error', title: 'Shipment save failed', message: err.message });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleIssueOrViewInvoice = async () => {
+    if (!detail?.order) return;
+    const existingInv = (detail.invoices || []).find((i) => i.status !== 'cancelled');
+    try {
+      let invId = existingInv?.id;
+      if (!invId) {
+        const res = await taxService.issueOrderInvoice(detail.order.id);
+        invId = res.invoice_id;
+        addToast({ type: 'success', title: 'Tax invoice issued', message: res.invoice_number });
+        await openOrder(detail.order);
+      }
+      const fullInv = await taxService.getInvoiceDetail(invId);
+      setInvoiceDetail(fullInv);
+      setInvoiceModalOpen(true);
+    } catch (err) {
+      addToast({ type: 'error', title: 'Invoice error', message: err.message });
     }
   };
 
@@ -246,7 +269,13 @@ export function OrdersPage() {
           <p className="text-sm text-ink-muted">Loading order details...</p>
         ) : (
           <div className="space-y-6">
-            <div className="flex justify-end">
+            <div className="flex flex-wrap justify-end gap-2">
+              {(can(PERMISSIONS.INVOICES_READ) || can(PERMISSIONS.TAXES_MANAGE)) && (
+                <Button size="sm" variant="secondary" onClick={handleIssueOrViewInvoice}>
+                  <FileText className="h-3.5 w-3.5" />
+                  {(detail.invoices || []).some((i) => i.status !== 'cancelled') ? 'View Tax Invoice' : 'Issue Tax Invoice'}
+                </Button>
+              )}
               <Button size="sm" variant="secondary" onClick={() => window.print()}>
                 <Printer className="h-3.5 w-3.5" /> Print Order / Slip
               </Button>
@@ -375,6 +404,32 @@ export function OrdersPage() {
               </form>
             )}
 
+            {(detail.payments?.length > 0 || detail.refunds?.length > 0) && (
+              <div>
+                <h3 className="font-serif text-lg font-medium mb-2">Gateway Payments &amp; Refunds</h3>
+                <div className="space-y-2 text-xs">
+                  {(detail.payments || []).map((p) => (
+                    <div key={p.id} className="flex flex-wrap justify-between gap-2 rounded border border-border bg-canvas/40 p-2.5">
+                      <div>
+                        <p className="font-medium uppercase">{p.method || p.provider} · {p.status}</p>
+                        <p className="font-mono text-[11px] text-ink-muted">{p.razorpay_payment_id || p.razorpay_order_id || '—'}</p>
+                      </div>
+                      <div className="text-right tabular-nums">
+                        <p className="font-semibold">{formatCurrency((p.amount_paise || 0) / 100)}</p>
+                        <p className="text-[11px] text-ink-muted">{p.environment} · {p.verified_via}</p>
+                      </div>
+                    </div>
+                  ))}
+                  {(detail.refunds || []).map((rf) => (
+                    <div key={rf.id} className="flex justify-between rounded border border-[#DFC79F] bg-[#F5EBDC]/50 p-2.5">
+                      <span>Refund {rf.refund_number} ({rf.status}): {rf.reason}</span>
+                      <span className="font-semibold tabular-nums">−{formatCurrency((rf.amount_paise || 0) / 100)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div>
               <h3 className="font-serif text-lg font-medium mb-2">Status Timeline</h3>
               {detail.history.length === 0 ? (
@@ -394,6 +449,12 @@ export function OrdersPage() {
           </div>
         )}
       </Drawer>
+
+      <InvoicePreviewModal
+        open={invoiceModalOpen}
+        onClose={() => setInvoiceModalOpen(false)}
+        invoiceDetail={invoiceDetail}
+      />
     </div>
   );
 }

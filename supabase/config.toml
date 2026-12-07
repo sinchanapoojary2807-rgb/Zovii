@@ -1,0 +1,21 @@
+# ZOVII Supabase Project & Edge Functions Configuration
+
+[functions.create-razorpay-order]
+verify_jwt = true
+
+[functions.verify-razorpay-payment]
+verify_jwt = true
+
+[functions.create-razorpay-refund]
+verify_jwt = true
+
+[functions.reconcile-razorpay-payments]
+verify_jwt = true
+
+[functions.send-transactional-email]
+verify_jwt = true
+
+# Publicly reachable Razorpay webhook endpoint:
+# Authentication is enforced cryptographically via X-Razorpay-Signature HMAC-SHA256 on raw request bytes.
+[functions.razorpay-webhook]
+verify_jwt = false

@@ -9,15 +9,21 @@ export function OrderSuccessPage() {
   const { orderId } = useParams();
   const location = useLocation();
   const orderNumber = location.state?.orderNumber;
+  const paymentId = location.state?.paymentId;
+  const paymentStatus = location.state?.paymentStatus;
 
   return (
     <div className="mx-auto max-w-lg px-4 py-16 text-center space-y-5">
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E2EDE5] text-success">
         <CheckCircle2 className="h-8 w-8" />
       </div>
-      <h1 className="font-serif text-3xl font-medium text-ink">Thank You for Your Order</h1>
+      <h1 className="font-serif text-3xl font-medium text-ink">
+        {paymentStatus === 'authorized' ? 'Payment Authorized' : 'Thank You for Your Order'}
+      </h1>
       <p className="text-sm text-ink-muted">
-        {orderNumber ? `Order ${orderNumber} has been placed.` : 'Your order has been placed.'} We have reserved your items and recorded your order timeline.
+        {orderNumber ? `Order ${orderNumber} has been placed.` : 'Your order has been placed.'}{' '}
+        {paymentId ? `Verified Payment ID: ${paymentId}. ` : ''}
+        We have reserved your items and recorded your order timeline.
       </p>
       <div className="flex flex-wrap justify-center gap-3 pt-2">
         <Link to={`/account/orders/${orderId}`}>

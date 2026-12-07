@@ -8,7 +8,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Checkbox, FormField, Input, Select, Textarea } from '../../components/forms/FormControls';
 import { formatCurrency, slugify } from '../../utils/formatters';
-import { validatePricing, validateProductImageFile, validateRequired, validateSlug } from '../../utils/validators';
+import { validateHsn, validatePricing, validateProductImageFile, validateRequired, validateSlug } from '../../utils/validators';
 
 const INITIAL_FORM = {
   name: '',
@@ -19,6 +19,9 @@ const INITIAL_FORM = {
   category_id: '',
   subcategory_id: '',
   tax_category_id: '',
+  hsn_code: '',
+  tax_inclusion_override: 'inherit',
+  tax_classification_status: 'unverified',
   status: 'draft',
   product_type: 'simple',
   short_description: '',
@@ -32,7 +35,7 @@ const INITIAL_FORM = {
   warranty_info: '',
   country_of_origin: '',
   is_featured: false,
-  is_new_arrival: false,
+  is_new_arrival: true,
   is_bestseller: false,
   seo_title: '',
   seo_description: '',
@@ -50,6 +53,7 @@ const INITIAL_VARIANT = {
   price_valid_from: '',
   price_valid_until: '',
   weight_grams: '',
+  opening_qty: '10',
   is_default: true,
   is_active: true,
 };
@@ -75,6 +79,7 @@ export function ProductFormDrawer({ open, onClose, productId, brands, categories
   const [dropActive, setDropActive] = useState(false);
   const [imageAlt, setImageAlt] = useState('');
   const [imageVariantId, setImageVariantId] = useState('');
+  const [imageUrlInput, setImageUrlInput] = useState('');
   const [dragImgId, setDragImgId] = useState(null);
 
   const parentCategories = useMemo(() => categories.filter((c) => !c.parent_id), [categories]);
@@ -102,6 +107,9 @@ export function ProductFormDrawer({ open, onClose, productId, brands, categories
           category_id: data.category_id || '',
           subcategory_id: data.subcategory_id || '',
           tax_category_id: data.tax_category_id || '',
+          hsn_code: data.hsn_code || '',
+          tax_inclusion_override: data.tax_inclusion_override || 'inherit',
+          tax_classification_status: data.tax_classification_status || 'unverified',
           status: data.status || 'draft',
           product_type: data.product_type || 'simple',
           short_description: data.short_description || '',
@@ -171,6 +179,8 @@ export function ProductFormDrawer({ open, onClose, productId, brands, categories
     const slugErr = validateSlug(form.slug);
     if (slugErr) errs.slug = slugErr;
     if (!form.category_id) errs.category_id = 'Category is required.';
+    const hsnErr = validateHsn(form.hsn_code);
+    if (hsnErr) errs.hsn_code = hsnErr;
 
     // Pre-publish check: prevent publishing to customer Shop with zero priced SKUs
     if (form.status === 'active' && savedId && variants.filter((v) => v.is_active).length === 0) {
@@ -197,6 +207,9 @@ export function ProductFormDrawer({ open, onClose, productId, brands, categories
         category_id: form.category_id,
         subcategory_id: form.subcategory_id || null,
         tax_category_id: form.tax_category_id || null,
+        hsn_code: form.hsn_code.trim() || null,
+        tax_inclusion_override: form.tax_inclusion_override || 'inherit',
+        tax_classification_status: form.tax_classification_status || 'unverified',
         status: !savedId && form.status === 'active' ? 'draft' : form.status,
         product_type: form.product_type,
         short_description: form.short_description.trim() || null,
@@ -215,6 +228,7 @@ export function ProductFormDrawer({ open, onClose, productId, brands, categories
         seo_title: form.seo_title.trim() || null,
         seo_description: form.seo_description.trim() || null,
       };
+      const isInitialCreate = !savedId;
       const result = savedId ? await productService.update(savedId, payload) : await productService.create(payload);
       setSavedId(result.id);
 
@@ -226,9 +240,13 @@ export function ProductFormDrawer({ open, onClose, productId, brands, categories
         await productService.saveProductAttributes(result.id, entries);
       }
 
+      if (isInitialCreate) {
+        setTab('variants');
+      }
+
       addToast({
         type: 'success',
-        title: !savedId && form.status === 'active' ? 'Saved as Draft — add SKU & images next' : 'Product saved',
+        title: isInitialCreate ? 'Saved as Draft — add Variant/SKU & Image next' : 'Product saved',
         message: result.name,
       });
       onSaved?.();
@@ -275,9 +293,12 @@ export function ProductFormDrawer({ open, onClose, productId, brands, categories
         is_default: variants.length === 0 ? true : variantDraft.is_default,
         is_active: variantDraft.is_active,
       });
+      if (Number(variantDraft.opening_qty) > 0) {
+        await productService.setInitialVariantStock(saved.id, variantDraft.opening_qty).catch(() => {});
+      }
       setVariants((prev) => [...prev, saved]);
       setVariantDraft(INITIAL_VARIANT);
-      addToast({ type: 'success', title: 'Variant saved', message: saved.sku });
+      addToast({ type: 'success', title: 'Variant & opening stock saved', message: saved.sku });
       onSaved?.();
     } catch (err) {
       addToast({ type: 'error', title: 'Variant save failed', message: err.message });
@@ -342,24 +363,48 @@ export function ProductFormDrawer({ open, onClose, productId, brands, categories
       subtitle={savedId ? form.name : 'Save general details first to unlock Variants & Storage Image uploads.'}
       width="max-w-3xl"
     >
-      <div className="mb-5 flex flex-wrap gap-1 border-b border-border pb-3">
-        {[
-          { id: 'general', label: 'General & Shipping' },
-          { id: 'variants', label: `Variants & SKUs (${variants.length})`, disabled: !savedId },
-          { id: 'images', label: `Images (${images.length})`, disabled: !savedId },
-        ].map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            disabled={t.disabled}
-            onClick={() => setTab(t.id)}
-            className={`rounded-[6px] px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40 ${
-              tab === t.id ? 'bg-ink text-white' : 'bg-surface-muted text-ink hover:bg-border/50'
-            }`}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+        <div className="flex flex-wrap gap-1">
+          {[
+            { id: 'general', label: 'General & Shipping' },
+            { id: 'variants', label: `Variants & SKUs (${variants.length})`, disabled: !savedId },
+            { id: 'images', label: `Images (${images.length})`, disabled: !savedId },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              disabled={t.disabled}
+              onClick={() => setTab(t.id)}
+              className={`rounded-[6px] px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40 ${
+                tab === t.id ? 'bg-ink text-white' : 'bg-surface-muted text-ink hover:bg-border/50'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        {savedId && form.status !== 'active' && variants.some((v) => v.is_active) && (
+          <Button
+            size="sm"
+            variant="sage"
+            loading={saving}
+            onClick={async () => {
+              setSaving(true);
+              try {
+                await productService.update(savedId, { status: 'active' });
+                setForm((f) => ({ ...f, status: 'active' }));
+                addToast({ type: 'success', title: 'Published Live to Home & Shop', message: form.name });
+                onSaved?.();
+              } catch (err) {
+                addToast({ type: 'error', title: 'Publish failed', message: err.message });
+              } finally {
+                setSaving(false);
+              }
+            }}
           >
-            {t.label}
-          </button>
-        ))}
+            Publish Live to Home &amp; Shop
+          </Button>
+        )}
       </div>
 
       {loading ? (
@@ -402,6 +447,23 @@ export function ProductFormDrawer({ open, onClose, productId, brands, categories
                     {taxCategories.map((tc) => (
                       <option key={tc.id} value={tc.id}>{tc.name} ({tc.code})</option>
                     ))}
+                  </Select>
+                </FormField>
+                <FormField label="HSN Code (4/6/8 digits)" id="prod-hsn" error={errors.hsn_code}>
+                  <Input id="prod-hsn" value={form.hsn_code} onChange={(e) => setForm((f) => ({ ...f, hsn_code: e.target.value }))} placeholder="e.g. 6205" />
+                </FormField>
+                <FormField label="Tax Pricing Mode" id="prod-taxinc">
+                  <Select id="prod-taxinc" value={form.tax_inclusion_override} onChange={(e) => setForm((f) => ({ ...f, tax_inclusion_override: e.target.value }))}>
+                    <option value="inherit">Inherit Store Default</option>
+                    <option value="inclusive">GST Inclusive</option>
+                    <option value="exclusive">GST Exclusive</option>
+                  </Select>
+                </FormField>
+                <FormField label="HSN / Tax Review Status" id="prod-taxst">
+                  <Select id="prod-taxst" value={form.tax_classification_status} onChange={(e) => setForm((f) => ({ ...f, tax_classification_status: e.target.value }))}>
+                    <option value="unverified">Unverified</option>
+                    <option value="pending_review">Pending GST Review</option>
+                    <option value="verified">Verified</option>
                   </Select>
                 </FormField>
                 <FormField label="Category" id="prod-cat" required error={errors.category_id}>
@@ -551,6 +613,9 @@ export function ProductFormDrawer({ open, onClose, productId, brands, categories
                   <FormField label="Promo Valid Until" id="var-vto">
                     <Input id="var-vto" type="datetime-local" value={variantDraft.price_valid_until} onChange={(e) => setVariantDraft((v) => ({ ...v, price_valid_until: e.target.value }))} />
                   </FormField>
+                  <FormField label="Opening Stock Qty" id="var-qty">
+                    <Input id="var-qty" type="number" min="0" value={variantDraft.opening_qty} onChange={(e) => setVariantDraft((v) => ({ ...v, opening_qty: e.target.value }))} />
+                  </FormField>
                 </div>
                 <div className="flex justify-end">
                   <Button type="submit" size="sm">
@@ -643,6 +708,43 @@ export function ProductFormDrawer({ open, onClose, productId, brands, categories
                       onChange={(e) => processUploadFiles(e.target.files)}
                     />
                   </label>
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-border bg-surface p-4 space-y-2.5">
+                <p className="text-xs font-medium text-ink">Or link a product image URL / local studio path</p>
+                <div className="flex flex-wrap gap-2">
+                  <Input
+                    aria-label="Image URL"
+                    className="flex-1 min-w-[220px]"
+                    value={imageUrlInput}
+                    onChange={(e) => setImageUrlInput(e.target.value)}
+                    placeholder="https://... or /images/prod-fashion.jpg"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={async () => {
+                      try {
+                        const added = await productService.addProductImageByUrl(savedId, {
+                          url: imageUrlInput,
+                          altText: imageAlt.trim() || form.name,
+                          isPrimary: images.length === 0,
+                          sortOrder: images.length,
+                          variantId: imageVariantId || null,
+                        });
+                        setImages((prev) => [...prev, added]);
+                        setImageUrlInput('');
+                        addToast({ type: 'success', title: 'Image URL linked' });
+                        onSaved?.();
+                      } catch (err) {
+                        addToast({ type: 'error', title: 'Could not link image', message: err.message });
+                      }
+                    }}
+                  >
+                    Add Image URL
+                  </Button>
                 </div>
               </div>
 

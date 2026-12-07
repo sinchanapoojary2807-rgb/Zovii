@@ -121,3 +121,21 @@ export function validateIndianPhone(phone) {
   }
   return null;
 }
+
+export function validateGstin(gstin) {
+  const clean = String(gstin || '').trim().toUpperCase();
+  if (!clean) return null;
+  if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(clean)) {
+    return 'Enter a valid 15-character Indian GSTIN (e.g., 29ABCDE1234F1Z5).';
+  }
+  return null;
+}
+
+export function validateHsn(hsn) {
+  const clean = String(hsn || '').trim();
+  if (!clean) return null;
+  if (!/^\d{4}(\d{2})?(\d{2})?$/.test(clean)) {
+    return 'HSN code must be 4, 6, or 8 numeric digits.';
+  }
+  return null;
+}

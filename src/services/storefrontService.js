@@ -203,6 +203,7 @@ export const storefrontService = {
       bestsellers,
       newArrivals,
       specialOffers,
+      latestProducts: allLatest.slice(0, 8),
       byCategorySlug,
       totalActiveLoaded: allLatest.length,
     };

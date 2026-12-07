@@ -48,6 +48,7 @@ const PromotionsPage = lazy(() => import('../../features/promotions/PromotionsPa
 const TaxesPage = lazy(() => import('../../features/taxes/TaxesPage').then((m) => ({ default: m.TaxesPage })));
 const ShippingPage = lazy(() => import('../../features/shipping/ShippingPage').then((m) => ({ default: m.ShippingPage })));
 const BannersPage = lazy(() => import('../../features/banners/BannersPage').then((m) => ({ default: m.BannersPage })));
+const PaymentsPage = lazy(() => import('../../features/payments/PaymentsPage').then((m) => ({ default: m.PaymentsPage })));
 const SettingsPage = lazy(() => import('../../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const NotificationsPage = lazy(() => import('../../features/notifications/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
 const StaffPage = lazy(() => import('../../features/staff/StaffPage').then((m) => ({ default: m.StaffPage })));
@@ -206,6 +207,14 @@ export function AppRouter() {
                 element={
                   <PermissionRoute permission={PERMISSIONS.TAXES_READ} moduleName="GST & Invoices">
                     <TaxesPage />
+                  </PermissionRoute>
+                }
+              />
+              <Route
+                path="payments"
+                element={
+                  <PermissionRoute permission={PERMISSIONS.PAYMENTS_READ} moduleName="Payments">
+                    <PaymentsPage />
                   </PermissionRoute>
                 }
               />

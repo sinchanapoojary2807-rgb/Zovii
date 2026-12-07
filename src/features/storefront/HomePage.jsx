@@ -420,6 +420,12 @@ export function HomePage() {
             products={data?.newArrivals || []}
           />
           <ProductRailSection
+            title="Latest Catalogue"
+            subtitle="Recently added and updated products across ZOVII"
+            viewAllTo="/shop"
+            products={data?.latestProducts || []}
+          />
+          <ProductRailSection
             title="Featured Collection"
             viewAllTo="/shop?flag=featured"
             products={data?.featured || []}

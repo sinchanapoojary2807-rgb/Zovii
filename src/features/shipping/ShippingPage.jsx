@@ -32,6 +32,8 @@ export function ShippingPage() {
     max_weight_grams: '',
     estimated_min_days: '',
     estimated_max_days: '',
+    is_taxable: false,
+    sac_code: '',
     is_active: false,
   });
   const [saving, setSaving] = useState(false);
@@ -81,6 +83,8 @@ export function ShippingPage() {
             max_weight_grams: r.max_weight_grams ?? '',
             estimated_min_days: r.estimated_min_days ?? '',
             estimated_max_days: r.estimated_max_days ?? '',
+            is_taxable: Boolean(r.is_taxable),
+            sac_code: r.sac_code || '',
             is_active: Boolean(r.is_active),
           }
         : {
@@ -91,6 +95,8 @@ export function ShippingPage() {
             max_weight_grams: '',
             estimated_min_days: '',
             estimated_max_days: '',
+            is_taxable: false,
+            sac_code: '',
             is_active: false,
           }
     );
@@ -135,6 +141,8 @@ export function ShippingPage() {
         max_weight_grams: ruleForm.max_weight_grams !== '' ? Number(ruleForm.max_weight_grams) : null,
         estimated_min_days: ruleForm.estimated_min_days !== '' ? Number(ruleForm.estimated_min_days) : null,
         estimated_max_days: ruleForm.estimated_max_days !== '' ? Number(ruleForm.estimated_max_days) : null,
+        is_taxable: Boolean(ruleForm.is_taxable),
+        sac_code: ruleForm.sac_code.trim() || '',
         is_active: ruleForm.is_active,
       });
       addToast({ type: 'success', title: 'Shipping rule saved' });
@@ -286,7 +294,9 @@ export function ShippingPage() {
             <FormField label="Max Weight (grams)" id="sr-wt"><Input id="sr-wt" type="number" value={ruleForm.max_weight_grams} onChange={(e) => setRuleForm((f) => ({ ...f, max_weight_grams: e.target.value }))} /></FormField>
             <FormField label="Min Days" id="sr-min"><Input id="sr-min" type="number" value={ruleForm.estimated_min_days} onChange={(e) => setRuleForm((f) => ({ ...f, estimated_min_days: e.target.value }))} /></FormField>
             <FormField label="Max Days" id="sr-max"><Input id="sr-max" type="number" value={ruleForm.estimated_max_days} onChange={(e) => setRuleForm((f) => ({ ...f, estimated_max_days: e.target.value }))} /></FormField>
+            <FormField label="SAC Code (If Taxable)" id="sr-sac"><Input id="sr-sac" value={ruleForm.sac_code} onChange={(e) => setRuleForm((f) => ({ ...f, sac_code: e.target.value }))} placeholder="e.g. 996812" /></FormField>
           </div>
+          <Checkbox id="sr-taxable" label="Shipping charges are GST-taxable (per Tax Config)" checked={ruleForm.is_taxable} onChange={(e) => setRuleForm((f) => ({ ...f, is_taxable: e.target.checked }))} />
           <Checkbox id="sr-act" label="Activate shipping rule" checked={ruleForm.is_active} onChange={(e) => setRuleForm((f) => ({ ...f, is_active: e.target.checked }))} />
         </form>
       </Modal>

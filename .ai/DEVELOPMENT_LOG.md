@@ -102,3 +102,27 @@
 - **Test & Build Results:**
   - `npm test` (`vitest run`): **6 files passed (6), 34/34 tests passed**.
   - `npm run build` (`vite build`): **1,712 modules transformed, built cleanly in 10.43s (`vendor` 396.87 kB, `index` 250.50 kB)**.
+
+
+## 2026-12-07 — Step 8: Razorpay Payments, GST/HSN Calculation, Invoices & Production Config
+
+- **Changes:**
+  - Created SQL migrations `supabase/migrations/20261207_06_gst_hsn_and_invoice_snapshots.sql` & `supabase/migrations/20261207_07_razorpay_payments_webhooks_refunds.sql` (payment_attempts, payment_transactions, payment_refunds, payment_webhook_events, email_delivery_logs, payment RBAC permissions, per-line HSN/GST snapshots, shipping tax config, customer invoice RLS, and atomic checkout/confirmation/refund/invoice/credit-note RPCs).
+  - Created `supabase/config.toml` and 6 Supabase Edge Functions (`create-razorpay-order`, `verify-razorpay-payment`, `razorpay-webhook`, `create-razorpay-refund`, `reconcile-razorpay-payments`, `send-transactional-email`) + `_shared/*` CORS/HMAC/auth helpers.
+  - Added `src/utils/appUrl.js`, `src/utils/gstCalculator.js`, `src/services/paymentService.js`, `src/components/feedback/InvoicePreviewModal.jsx`, `src/features/payments/PaymentsPage.jsx` (`/admin/payments`), updated `AuthProvider.jsx`, `seo.js`, `permissions.js`, `validators.js`, `CheckoutPage.jsx`, `OrderSuccessPage.jsx`, `AccountPortalPages.jsx`, `OrdersPage.jsx`, `TaxesPage.jsx`, `ProductFormDrawer.jsx`, `ShippingPage.jsx`, `SettingsPage.jsx`, `.env.example`, and `.ai/DEPLOYMENT.md`.
+- **Test & Build Results:**
+  - `npm test` (`vitest run`): **8 files passed (8), 44/44 tests passed**.
+  - `npm run build` (`vite build`): **1,717 modules transformed, built cleanly in 7.02s (`vendor` 396.87 kB, `index` 269.28 kB), `DIST_SECRET_HITS=0`**.
+
+
+## 2026-12-07 — Admin Product Publishing UX, Home/Shop Visibility & Pre-Migration-07 Payment Fallbacks
+
+- **Changes:**
+  - Inspected live Supabase REST state: verified `20261207_06` is applied (`products.hsn_code` exists), `19` products are active, and `20261207_07` (`payment_transactions`) is still pending manual execution.
+  - Updated `src/services/productService.js` (`setInitialVariantStock`, `addProductImageByUrl`) and `src/features/products/ProductFormDrawer.jsx` (default `is_new_arrival: true`, `opening_qty: '10'` on variants with automatic `WH-MAIN` stock seeding, URL/path image linking inside the Images tab, auto-tab to `variants` on creation, and `Publish Live to Home & Shop` action).
+  - Updated `src/services/storefrontService.js` and `src/features/storefront/HomePage.jsx` to surface a live `Latest Catalogue` rail right below `New Arrivals` so newly created products show immediately on `/` as well as `/shop`.
+  - Updated `src/services/paymentService.js` and `src/features/payments/PaymentsPage.jsx` to fall back gracefully to `orders` payment statuses with a clear migration-`07` setup banner when `payment_transactions` does not exist yet (zero 404 crashes).
+  - Updated `src/features/storefront/CheckoutPage.jsx` to automatically default to `'cod'` when `VITE_RAZORPAY_KEY_ID` is not yet configured and COD is available, while preserving the clickable Razorpay option.
+- **Test & Build Results:**
+  - `npm test` (`vitest run`): **8 files passed (8), 44/44 tests passed**.
+  - `npm run build` (`vite build`): **1,717 modules transformed, built cleanly in 9.87s (`vendor` 396.87 kB, `index` 270.45 kB), `DIST_ACTUAL_SECRET_HITS=0`**.

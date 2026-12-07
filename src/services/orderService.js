@@ -22,7 +22,7 @@ export const orderService = {
   },
   async getDetail(id) {
     const client = requireClient();
-    const [orderRes, itemsRes, historyRes, shipmentsRes] = await Promise.all([
+    const [orderRes, itemsRes, historyRes, shipmentsRes, paymentsRes, refundsRes, invoicesRes] = await Promise.all([
       client.from('orders').select('*').eq('id', id).single(),
       client.from('order_items').select('*').eq('order_id', id).order('created_at'),
       client
@@ -31,12 +31,18 @@ export const orderService = {
         .eq('order_id', id)
         .order('created_at', { ascending: false }),
       client.from('shipments').select('*').eq('order_id', id),
+      client.from('payment_transactions').select('*').eq('order_id', id).order('created_at', { ascending: false }),
+      client.from('payment_refunds').select('*').eq('order_id', id).order('created_at', { ascending: false }),
+      client.from('invoices').select('*').eq('order_id', id).order('created_at', { ascending: false }),
     ]);
     return {
       order: unwrap(orderRes),
       items: unwrap(itemsRes),
       history: unwrap(historyRes),
       shipments: unwrap(shipmentsRes),
+      payments: paymentsRes.error ? [] : (paymentsRes.data || []),
+      refunds: refundsRes.error ? [] : (refundsRes.data || []),
+      invoices: invoicesRes.error ? [] : (invoicesRes.data || []),
     };
   },
   async updateStatuses(id, { previousOrderStatus, order_status, payment_status, fulfilment_status, cancellation_reason, note }) {

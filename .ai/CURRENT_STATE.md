@@ -1,8 +1,8 @@
 # CURRENT_STATE.md — ZOVII Admin Panel & Customer Website
 
-> **Last Updated:** 2026-12-06 16:51 IST
-> **Active Phase:** Phase 1 & 2 Complete + ZOVII Rebrand, Admin Module Completion & Full 19-Product Multi-Category Live Catalog
-> **Database Execution Status:** LIVE FULL CATALOGUE VERIFIED IN SUPABASE (`website_settings` = `ZOVII`, `30` categories with distinct visuals, `7` brands, `2` active banners, `19` products, `23` `public_product_variants`, `19` `product_images` confirmed via Supabase REST API; stale `categories/fashion.webp` placeholder cleared).
+> **Last Updated:** 2026-12-07 20:33 IST
+> **Active Phase:** Step 8 Complete — Razorpay Payment Gateway, GST/HSN Calculation & Invoicing, Admin Payments Console, Catalog Publishing UX, and Production Hardening
+> **Database Execution Status:** Migration `20261207_06_gst_hsn_and_invoice_snapshots.sql` is LIVE on Supabase; migration `20261207_07_razorpay_payments_webhooks_refunds.sql` is PENDING MANUAL EXECUTION BY OWNER in Supabase SQL Editor; Edge Functions `supabase/functions/*` ready for Supabase Secrets + CLI deployment. Live catalog (`19` products) active.
 
 ---
 
@@ -30,17 +30,25 @@
   - `HomePage` now renders **Explore All Departments** visual tiles and fills sparse live category rails up to 4 cards across Fashion, Electronics/Mobiles, Beauty/Makeup, Home/Kitchen/Furniture, Footwear/Sandals, Watches/Jewellery/Bags, and Travel/Fitness/Stationery.
   - `supabase/migrations/20261206_05_expand_zovii_full_catalog.sql` adds the 12 new products, 14 variants, 12 `product_images`, opening inventory (`WH-MAIN`), and distinct subcategory artwork paths to Supabase when run by the owner.
 
+- **Step 8: Razorpay Payments, Webhooks, GST/HSN, Invoices & Production Hardening:**
+  - **SQL Migrations (`06` & `07`):** Added optional product HSN/tax overrides, shipping tax config, full `order_items` GST/HSN snapshots, customer `*_own_select` RLS on invoices/credit notes, atomic `issue_order_invoice()` / `issue_invoice_credit_note()` RPCs, `payment_attempts`, `payment_transactions`, `payment_refunds`, `payment_webhook_events`, `email_delivery_logs`, payment RBAC (`payments.read`, `payments.refund`, `payments.manage`), and atomic `create_pending_online_order()` / `confirm_online_payment()` / `record_payment_refund()` / `release_expired_stock_reservations()` RPCs.
+  - **Supabase Edge Functions (`supabase/config.toml` + `supabase/functions/`):** Implemented `create-razorpay-order`, `verify-razorpay-payment`, `razorpay-webhook` (`verify_jwt = false` with raw-body HMAC-SHA256 verification + `x-razorpay-event-id` dedupe), `create-razorpay-refund`, `reconcile-razorpay-payments`, and `send-transactional-email`.
+  - **GST, URLs & UI Modules:** Built `src/utils/gstCalculator.js`, `src/utils/appUrl.js` (canonical `VITE_APP_URL` across Auth & SEO), `src/services/paymentService.js`, `InvoicePreviewModal.jsx`, `PaymentsPage.jsx` (`/admin/payments` with pre-migration-07 order status fallback), Razorpay Checkout + smooth COD default fallback when `VITE_RAZORPAY_KEY_ID` is unset in `CheckoutPage.jsx`, Retry in `AccountOrderDetailPage.jsx`, Invoice/Credit Note UI in `TaxesPage.jsx` & `OrdersPage.jsx`, HSN overrides + Opening Stock + URL Image linking + quick `Publish Live to Home & Shop` in `ProductFormDrawer.jsx`, `Latest Catalogue` live rail in `HomePage.jsx` / `storefrontService.js`, shipping tax fields in `ShippingPage.jsx`, and secret-safe Razorpay diagnostics in `SettingsPage.jsx`.
+
 ---
 
 ## 2. Pending Work & Blockers
 
-1. **Staff & Admin User Access Setup:**
-   - Ensure your owner `SUPER_ADMIN` and staff user accounts are created in **Supabase Authentication** and mapped in `/admin/staff`.
-2. **Live Integration & Responsive QA:** Verify Admin Login (`/admin/login`), Staff RBAC, Storage uploads, Admin Product edits -> Customer `/shop` updates, Cart/Wishlist merge, PIN-code shipping, and Atomic COD checkout end-to-end in browser.
+1. **Manual Owner Actions Required Before Going Live:**
+   - Execute `supabase/migrations/20261207_07_razorpay_payments_webhooks_refunds.sql` in Supabase SQL Editor (`20261207_06` is already live).
+   - Configure Edge Function secrets (`supabase secrets set RAZORPAY_KEY_ID=... RAZORPAY_KEY_SECRET=... RAZORPAY_WEBHOOK_SECRET=...`) and deploy `supabase/functions/*`.
+   - Set `VITE_RAZORPAY_KEY_ID` & `VITE_APP_URL` in `.env` / Vercel, configure Supabase Auth Site URL & Redirect URLs (`https://zovii.vercel.app/**`), SMTP email settings, and Razorpay Test/Live webhook endpoint.
+   - Supply unresolved business compliance inputs (GSTIN, legal seller name/address/state, CA-verified HSN/GST slabs, invoice timing, return/refund policy) before enabling live GST & Razorpay Live Mode.
 
 ---
 
-## 3. Tests Most Recently Executed (2026-12-06)
+## 3. Tests Most Recently Executed (2026-12-07)
 
-- `npm test` (`vitest run`) — **6 files, 34/34 tests passed** (0 failed, 0 skipped).
-- `npm run build` (`vite build`) — **Passed** (1,712 modules transformed, 0 chunk warnings; `vendor` 396.87 kB, `index` 250.50 kB).
+- `npm test` (`vitest run`) — **8 files, 44/44 tests passed** (0 failed, 0 skipped).
+- `npm run build` (`vite build`) — **Passed** (1,717 modules transformed in 9.87s, 0 chunk warnings; `vendor` 396.87 kB, `index` 270.45 kB).
+- Bundle scan confirmed **0 actual secret literals or private env keys** (`DIST_ACTUAL_SECRET_HITS=0`) in `dist/`.
