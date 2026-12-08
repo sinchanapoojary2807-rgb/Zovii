@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
+import { customerAccountService } from '../../services/customerAccountService';
 import { usePageMetadata } from '../../utils/seo';
 import { Button } from '../../components/ui/Button';
 
@@ -8,9 +9,33 @@ export function OrderSuccessPage() {
   usePageMetadata({ title: 'Order Confirmed' });
   const { orderId } = useParams();
   const location = useLocation();
-  const orderNumber = location.state?.orderNumber;
-  const paymentId = location.state?.paymentId;
-  const paymentStatus = location.state?.paymentStatus;
+  const [orderInfo, setOrderInfo] = useState({
+    orderNumber: location.state?.orderNumber || '',
+    paymentId: location.state?.paymentId || '',
+    paymentStatus: location.state?.paymentStatus || '',
+  });
+
+  useEffect(() => {
+    let active = true;
+    if (!orderId) return undefined;
+    customerAccountService
+      .getMyOrderDetail(orderId)
+      .then((res) => {
+        if (!active || !res?.order) return;
+        const capturedTx = (res.payments || []).find((p) => p.status === 'captured') || res.payments?.[0];
+        setOrderInfo((prev) => ({
+          orderNumber: res.order.order_number || prev.orderNumber,
+          paymentId: capturedTx?.razorpay_payment_id || prev.paymentId,
+          paymentStatus: res.order.payment_status || prev.paymentStatus,
+        }));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [orderId]);
+
+  const { orderNumber, paymentId, paymentStatus } = orderInfo;
 
   return (
     <div className="mx-auto max-w-lg px-4 py-16 text-center space-y-5">

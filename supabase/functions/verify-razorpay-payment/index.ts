@@ -18,6 +18,13 @@ Deno.serve(async (req) => {
   try {
     const { admin, user } = await requireAuthenticatedUser(req);
     const { keyId, keySecret, environment } = getRazorpayConfig();
+    if (!keyId || !keySecret) {
+      return jsonResponse(
+        req,
+        { error: 'Razorpay gateway keys are not configured on Supabase Edge Functions yet.' },
+        503
+      );
+    }
 
     const body = await req.json().catch(() => ({}));
     const orderId = body.orderId;

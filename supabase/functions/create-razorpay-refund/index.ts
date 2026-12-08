@@ -14,6 +14,9 @@ Deno.serve(async (req) => {
   try {
     const { admin, user } = await requireAdminPermission(req, 'payments.refund');
     const { keyId, keySecret } = getRazorpayConfig();
+    if (!keyId || !keySecret) {
+      return jsonResponse(req, { error: 'Razorpay gateway keys are not configured on Supabase Edge Functions yet.' }, 503);
+    }
 
     const body = await req.json().catch(() => ({}));
     const paymentTransactionId = body.paymentTransactionId;

@@ -126,3 +126,18 @@
 - **Test & Build Results:**
   - `npm test` (`vitest run`): **8 files passed (8), 44/44 tests passed**.
   - `npm run build` (`vite build`): **1,717 modules transformed, built cleanly in 9.87s (`vendor` 396.87 kB, `index` 270.45 kB), `DIST_ACTUAL_SECRET_HITS=0`**.
+
+
+## 2026-12-08 — Razorpay Checkout Edge Function Diagnostics & Hardening
+
+- **Root Cause Diagnosed:** Live HTTP probes against `https://vuoazexfvrhwvbvogsck.supabase.co/functions/v1/*` returned `404 {"code":"NOT_FOUND","message":"Requested function was not found"}` on all 6 Edge Functions (`create-razorpay-order`, `verify-razorpay-payment`, `razorpay-webhook`, `create-razorpay-refund`, `reconcile-razorpay-payments`, `send-transactional-email`). Tables `payment_attempts`, `payment_transactions`, `payment_refunds`, and `payment_webhook_events` are already live (`200`).
+- **Changes:**
+  - Updated `supabase/functions/_shared/cors.ts` to keep `https://zovii.vercel.app`, Vercel preview `zovii-*.vercel.app`, and `localhost` origins allowed even when `APP_BASE_URL` alone is set, preventing local/preview CORS breakage.
+  - Added upfront `503` missing-Razorpay-secret guards to `verify-razorpay-payment`, `create-razorpay-refund`, and `reconcile-razorpay-payments`, plus `Content-Type: application/json` on `razorpay-webhook` ignored responses.
+  - Updated `src/services/paymentService.js` to validate/refresh the active user session and explicitly pass `Authorization: Bearer <access_token>`, check gateway response fields (`keyId`, `razorpayOrderId`), and preserve `FunctionsFetchError` reachability diagnostics.
+  - Updated `src/features/storefront/CheckoutPage.jsx` with a synchronous `placingRef` double-click guard, sequential `createRazorpayOrder` -> `loadRazorpayCheckout` flow, and automatic `pendingRetryOrderId` / `idempotencyKeyRef` reset when cart/address/delivery/coupon/method changes.
+  - Updated `src/features/storefront/OrderSuccessPage.jsx` to hydrate live order & captured payment info from `customerAccountService.getMyOrderDetail(orderId)` on refresh.
+  - Added `src/test/paymentService.test.js` (4 tests covering auth guard, Bearer forwarding, `FunctionsFetchError` diagnostics, and HTTP JSON error unwrapping).
+- **Test & Build Results:**
+  - `npm test` (`vitest run`): **9 files passed (9), 48/48 tests passed**.
+  - `npm run build` (`vite build`): **1,717 modules transformed in 8.02s (`vendor` 396.87 kB, `index` 272.28 kB), `DIST_ACTUAL_SECRET_HITS=0`**.

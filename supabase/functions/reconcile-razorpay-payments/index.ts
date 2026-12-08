@@ -13,6 +13,9 @@ Deno.serve(async (req) => {
   try {
     const { admin, user } = await requireAdminPermission(req, 'payments.manage');
     const { keyId, keySecret, environment } = getRazorpayConfig();
+    if (!keyId || !keySecret) {
+      return jsonResponse(req, { error: 'Razorpay gateway keys are not configured on Supabase Edge Functions yet.' }, 503);
+    }
 
     const body = await req.json().catch(() => ({}));
     const limit = Math.min(50, Math.max(1, Number(body.limit || 20)));

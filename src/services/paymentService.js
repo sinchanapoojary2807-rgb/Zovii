@@ -33,16 +33,46 @@ export function loadRazorpayCheckout() {
   return rzpLoaderPromise;
 }
 
+async function getFreshAccessToken(client) {
+  const { data: sessionData, error: sessionErr } = await client.auth.getSession();
+  if (sessionErr) {
+    throw new Error('Could not verify your login session. Please sign in again.');
+  }
+  let session = sessionData?.session;
+  if (!session?.access_token) {
+    const { data: refreshed } = await client.auth.refreshSession().catch(() => ({ data: null }));
+    session = refreshed?.session;
+  }
+  if (!session?.access_token) {
+    throw new Error('Please sign in again before completing your payment.');
+  }
+  return session.access_token;
+}
+
 async function invokeFunction(name, body) {
   const client = requireClient();
-  const { data, error } = await client.functions.invoke(name, { body });
+  const accessToken = await getFreshAccessToken(client);
+  const { data, error } = await client.functions.invoke(name, {
+    body,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
   if (error) {
     let detailed = error.message || `Function ${name} failed`;
     try {
       const ctxBody = await error.context?.json?.();
       if (ctxBody?.error) detailed = ctxBody.error;
     } catch {
-      // keep default error message
+      // response body may not be JSON (e.g. 404/CORS preflight failure)
+    }
+    if (error.name === 'FunctionsFetchError' || detailed.includes('Failed to send a request to the Edge Function')) {
+      const baseUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+      const diagHint = baseUrl
+        ? `Edge Function "${name}" could not be reached (${baseUrl}/functions/v1/${name}). Verify it is deployed and CORS is allowed.`
+        : `Edge Function "${name}" could not be reached. Verify Supabase Edge Functions are deployed.`;
+      detailed = import.meta.env.DEV ? `${detailed} — ${diagHint}` : `${detailed}. ${diagHint}`;
     }
     throw new Error(detailed);
   }
@@ -53,8 +83,12 @@ async function invokeFunction(name, body) {
 }
 
 export const paymentService = {
-  createRazorpayOrder(payload) {
-    return invokeFunction('create-razorpay-order', payload);
+  async createRazorpayOrder(payload) {
+    const res = await invokeFunction('create-razorpay-order', payload);
+    if (!res?.keyId || !res?.razorpayOrderId) {
+      throw new Error('Payment gateway returned an incomplete Razorpay order response.');
+    }
+    return res;
   },
 
   verifyRazorpayPayment(payload) {

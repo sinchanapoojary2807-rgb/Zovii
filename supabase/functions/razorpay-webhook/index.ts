@@ -116,7 +116,10 @@ Deno.serve(async (req) => {
           .from('payment_webhook_events')
           .update({ processing_status: 'ignored', error_message: 'Matching payment_attempt not found', processed_at: new Date().toISOString() })
           .eq('id', webhookRowId);
-        return new Response(JSON.stringify({ received: true, ignored: true }), { status: 200 });
+        return new Response(JSON.stringify({ received: true, ignored: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
       }
 
       if (eventType === 'payment.captured') {

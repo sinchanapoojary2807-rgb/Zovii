@@ -1,8 +1,8 @@
 # CURRENT_STATE.md — ZOVII Admin Panel & Customer Website
 
-> **Last Updated:** 2026-12-07 20:33 IST
-> **Active Phase:** Step 8 Complete — Razorpay Payment Gateway, GST/HSN Calculation & Invoicing, Admin Payments Console, Catalog Publishing UX, and Production Hardening
-> **Database Execution Status:** Migration `20261207_06_gst_hsn_and_invoice_snapshots.sql` is LIVE on Supabase; migration `20261207_07_razorpay_payments_webhooks_refunds.sql` is PENDING MANUAL EXECUTION BY OWNER in Supabase SQL Editor; Edge Functions `supabase/functions/*` ready for Supabase Secrets + CLI deployment. Live catalog (`19` products) active.
+> **Last Updated:** 2026-12-08 09:13 IST
+> **Active Phase:** Step 8 + Edge Function Checkout Hardening — Ready for Supabase CLI Deployment & Razorpay Secrets
+> **Database Execution Status:** Migrations `20261207_06` and `20261207_07` are LIVE on Supabase (`payment_attempts`, `payment_transactions`, `payment_refunds`, `payment_webhook_events` return HTTP `200`). All 6 Edge Functions currently return `404 NOT_FOUND` until deployed via `supabase functions deploy` + `supabase secrets set`. Live catalog (`19` products) active.
 
 ---
 
@@ -40,15 +40,14 @@
 ## 2. Pending Work & Blockers
 
 1. **Manual Owner Actions Required Before Going Live:**
-   - Execute `supabase/migrations/20261207_07_razorpay_payments_webhooks_refunds.sql` in Supabase SQL Editor (`20261207_06` is already live).
-   - Configure Edge Function secrets (`supabase secrets set RAZORPAY_KEY_ID=... RAZORPAY_KEY_SECRET=... RAZORPAY_WEBHOOK_SECRET=...`) and deploy `supabase/functions/*`.
+   - Authenticate & link Supabase CLI (`npx supabase login && npx supabase link --project-ref vuoazexfvrhwvbvogsck`), configure Edge Function secrets (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `RAZORPAY_MODE`, `APP_BASE_URL`, `ALLOWED_ORIGINS`, `RESEND_API_KEY`, `EMAIL_FROM`), and deploy all 6 functions (`supabase/functions/*`).
    - Set `VITE_RAZORPAY_KEY_ID` & `VITE_APP_URL` in `.env` / Vercel, configure Supabase Auth Site URL & Redirect URLs (`https://zovii.vercel.app/**`), SMTP email settings, and Razorpay Test/Live webhook endpoint.
-   - Supply unresolved business compliance inputs (GSTIN, legal seller name/address/state, CA-verified HSN/GST slabs, invoice timing, return/refund policy) before enabling live GST & Razorpay Live Mode.
+   - Run full Razorpay Test Mode end-to-end payment tests (including checkout, webhook, refund, and reconciliation) before enabling Razorpay Live Mode.
 
 ---
 
-## 3. Tests Most Recently Executed (2026-12-07)
+## 3. Tests Most Recently Executed (2026-12-08)
 
-- `npm test` (`vitest run`) — **8 files, 44/44 tests passed** (0 failed, 0 skipped).
-- `npm run build` (`vite build`) — **Passed** (1,717 modules transformed in 9.87s, 0 chunk warnings; `vendor` 396.87 kB, `index` 270.45 kB).
+- `npm test` (`vitest run`) — **9 files, 48/48 tests passed** (0 failed, 0 skipped).
+- `npm run build` (`vite build`) — **Passed** (1,717 modules transformed in 8.02s, 0 chunk warnings; `vendor` 396.87 kB, `index` 272.28 kB).
 - Bundle scan confirmed **0 actual secret literals or private env keys** (`DIST_ACTUAL_SECRET_HITS=0`) in `dist/`.

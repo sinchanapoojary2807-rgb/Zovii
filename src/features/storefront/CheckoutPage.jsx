@@ -51,10 +51,11 @@ export function CheckoutPage() {
   });
   const [addrErrors, setAddrErrors] = useState({});
 
-  // Persistent idempotency key per checkout attempt
-  const idempotencyKeyRef = useRef(
-    typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `ord-${Date.now()}`
-  );
+  // Persistent idempotency key per checkout attempt + synchronous double-click lock
+  const generateIdempotencyKey = () =>
+    typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `ord-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const idempotencyKeyRef = useRef(generateIdempotencyKey());
+  const placingRef = useRef(false);
 
   const loadAddresses = useCallback(async () => {
     if (!customerProfile?.id) return;
@@ -90,6 +91,11 @@ export function CheckoutPage() {
   useEffect(() => {
     evaluateCheckout();
   }, [evaluateCheckout, cartItems.length]);
+
+  useEffect(() => {
+    setPendingRetryOrderId(null);
+    idempotencyKeyRef.current = generateIdempotencyKey();
+  }, [selectedAddressId, deliveryMethod, appliedCoupon, cartItems.length, paymentMethod]);
 
   useEffect(() => {
     if (userTouchedPaymentRef.current || !summary) return;
@@ -135,10 +141,12 @@ export function CheckoutPage() {
   };
 
   const handlePlaceOrder = async () => {
+    if (placingRef.current || placingOrder) return;
     if (!selectedAddressId) {
       addToast({ type: 'error', title: 'Address required', message: 'Please select or add a delivery address.' });
       return;
     }
+    placingRef.current = true;
     setPlacingOrder(true);
     try {
       if (paymentMethod === 'cod') {
@@ -151,6 +159,7 @@ export function CheckoutPage() {
           idempotencyKey: idempotencyKeyRef.current,
         });
         await refreshCart();
+        placingRef.current = false;
         navigate(`/order-success/${res.order_id}`, {
           replace: true,
           state: { orderNumber: res.order_number, paymentStatus: 'cod_pending' },
@@ -159,17 +168,15 @@ export function CheckoutPage() {
       }
 
       // Online Payment via Trusted Razorpay Edge Function
-      const [RazorpaySDK, rzpOrder] = await Promise.all([
-        loadRazorpayCheckout(),
-        paymentService.createRazorpayOrder({
-          shippingAddressId: selectedAddressId,
-          billingAddressId: selectedAddressId,
-          deliveryMethod,
-          couponCode: appliedCoupon,
-          idempotencyKey: idempotencyKeyRef.current,
-          ...(pendingRetryOrderId ? { existingOrderId: pendingRetryOrderId } : {}),
-        }),
-      ]);
+      const rzpOrder = await paymentService.createRazorpayOrder({
+        shippingAddressId: selectedAddressId,
+        billingAddressId: selectedAddressId,
+        deliveryMethod,
+        couponCode: appliedCoupon,
+        idempotencyKey: idempotencyKeyRef.current,
+        ...(pendingRetryOrderId ? { existingOrderId: pendingRetryOrderId } : {}),
+      });
+      const RazorpaySDK = await loadRazorpayCheckout();
 
       setPendingRetryOrderId(rzpOrder.orderId);
 
@@ -188,11 +195,12 @@ export function CheckoutPage() {
         theme: { color: '#596553' },
         modal: {
           ondismiss: () => {
+            placingRef.current = false;
             setPlacingOrder(false);
             addToast({
               type: 'info',
               title: 'Payment window closed',
-              message: `Order ${rzpOrder.orderNumber} is awaiting payment. Click Retry Payment to resume safely.`,
+              message: `Order ${rzpOrder.orderNumber} is awaiting payment. Click Retry Online Payment to resume safely.`,
             });
           },
         },
@@ -206,6 +214,7 @@ export function CheckoutPage() {
               razorpay_signature: response.razorpay_signature,
             });
             await refreshCart();
+            placingRef.current = false;
             navigate(`/order-success/${rzpOrder.orderId}`, {
               replace: true,
               state: {
@@ -215,6 +224,7 @@ export function CheckoutPage() {
               },
             });
           } catch (verErr) {
+            placingRef.current = false;
             setPlacingOrder(false);
             addToast({
               type: 'error',
@@ -227,6 +237,7 @@ export function CheckoutPage() {
 
       const instance = new RazorpaySDK(options);
       instance.on('payment.failed', (resp) => {
+        placingRef.current = false;
         setPlacingOrder(false);
         addToast({
           type: 'error',
@@ -236,6 +247,7 @@ export function CheckoutPage() {
       });
       instance.open();
     } catch (err) {
+      placingRef.current = false;
       setPlacingOrder(false);
       addToast({ type: 'error', title: 'Checkout failed', message: err.message });
     }
