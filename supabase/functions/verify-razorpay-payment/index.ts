@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     const clientRazorpayOrderId = (body.razorpay_order_id || '').trim();
     const razorpaySignature = (body.razorpay_signature || '').trim();
 
-    if (!orderId || !attemptId || !razorpayPaymentId || !razorpaySignature) {
+    if (!orderId || !attemptId || !razorpayPaymentId || !clientRazorpayOrderId || !razorpaySignature) {
       return jsonResponse(req, { error: 'Missing required payment verification fields.' }, 400);
     }
 

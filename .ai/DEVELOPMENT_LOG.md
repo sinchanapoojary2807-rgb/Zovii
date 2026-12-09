@@ -141,3 +141,17 @@
 - **Test & Build Results:**
   - `npm test` (`vitest run`): **9 files passed (9), 48/48 tests passed**.
   - `npm run build` (`vite build`): **1,717 modules transformed in 8.02s (`vendor` 396.87 kB, `index` 272.28 kB), `DIST_ACTUAL_SECRET_HITS=0`**.
+
+
+## 2026-12-09 — `verify-razorpay-payment` & Retry Hardening + Live Deployment Block Diagnosis
+
+- **Live State Diagnosed:**
+  - `create-razorpay-order` is now deployed and responds `200` on `OPTIONS` (`401 UNAUTHORIZED_NO_AUTH_HEADER` on unauthenticated `POST`).
+  - `verify-razorpay-payment`, `razorpay-webhook`, `create-razorpay-refund`, `reconcile-razorpay-payments`, and `send-transactional-email` still return `404 NOT_FOUND` on `https://vuoazexfvrhwvbvogsck.supabase.co/functions/v1/*`.
+  - Linked project `sinchanapoojary-28's Project` (`vuoazexfvrhwvbvogsck`) detected via `supabase/.temp/`; running `npx --yes supabase functions deploy verify-razorpay-payment --yes` failed with `FunctionsApiStatusError: unexpected deploy status 403` (local CLI token lacks Edge Function deploy privileges).
+- **Changes:**
+  - Tightened `supabase/functions/verify-razorpay-payment/index.ts` to require non-empty `razorpay_order_id` alongside `razorpay_payment_id` and `razorpay_signature`.
+  - Updated `src/features/account/AccountPortalPages.jsx` (`handleRetryPayment`) with a double-click guard, sequential `createRazorpayOrder` -> `loadRazorpayCheckout()`, and `instance.on('payment.failed', ...)` handling.
+- **Test & Build Results:**
+  - `npm test` (`vitest run`): **9 files passed (9), 48/48 tests passed**.
+  - `npm run build` (`vite build`): **1,717 modules transformed in 10.74s**.

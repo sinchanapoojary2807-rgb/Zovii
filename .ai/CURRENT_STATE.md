@@ -1,8 +1,8 @@
 # CURRENT_STATE.md — ZOVII Admin Panel & Customer Website
 
-> **Last Updated:** 2026-12-08 09:13 IST
-> **Active Phase:** Step 8 + Edge Function Checkout Hardening — Ready for Supabase CLI Deployment & Razorpay Secrets
-> **Database Execution Status:** Migrations `20261207_06` and `20261207_07` are LIVE on Supabase (`payment_attempts`, `payment_transactions`, `payment_refunds`, `payment_webhook_events` return HTTP `200`). All 6 Edge Functions currently return `404 NOT_FOUND` until deployed via `supabase functions deploy` + `supabase secrets set`. Live catalog (`19` products) active.
+> **Last Updated:** 2026-12-09 13:04 IST
+> **Active Phase:** Step 8 Verification Deploy Check — `create-razorpay-order` Live (`200`), `verify-razorpay-payment` Blocked by CLI `403` Account Privilege
+> **Database Execution Status:** Migrations `20261207_06` and `20261207_07` are LIVE (`200`). Live Edge Function probe (`2026-12-09`): `create-razorpay-order` is LIVE (`200`, requires `Authorization` header); `verify-razorpay-payment`, `razorpay-webhook`, `create-razorpay-refund`, `reconcile-razorpay-payments`, and `send-transactional-email` return `404`. Attempting `npx supabase functions deploy verify-razorpay-payment --yes` failed with `FunctionsApiStatusError: 403 (account does not have necessary privileges)`. Live catalog (`19` products) active.
 
 ---
 

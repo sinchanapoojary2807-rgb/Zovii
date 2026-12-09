@@ -385,12 +385,11 @@ export function AccountOrderDetailPage() {
     order.payment_provider === 'razorpay';
 
   const handleRetryPayment = async () => {
+    if (retryingPay) return;
     setRetryingPay(true);
     try {
-      const [RazorpaySDK, rzpOrder] = await Promise.all([
-        loadRazorpayCheckout(),
-        paymentService.createRazorpayOrder({ existingOrderId: order.id }),
-      ]);
+      const rzpOrder = await paymentService.createRazorpayOrder({ existingOrderId: order.id });
+      const RazorpaySDK = await loadRazorpayCheckout();
       const instance = new RazorpaySDK({
         key: rzpOrder.keyId,
         amount: rzpOrder.amountPaise,
@@ -417,6 +416,14 @@ export function AccountOrderDetailPage() {
             addToast({ type: 'error', title: 'Verification failed', message: verErr.message });
           }
         },
+      });
+      instance.on('payment.failed', (resp) => {
+        setRetryingPay(false);
+        addToast({
+          type: 'error',
+          title: 'Payment unsuccessful',
+          message: resp?.error?.description || 'Please try again or choose another payment method.',
+        });
       });
       instance.open();
     } catch (err) {
