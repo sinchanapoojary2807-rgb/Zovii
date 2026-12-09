@@ -131,14 +131,18 @@ Deno.serve(async (req) => {
       }
 
       if (customer.email && !confirmRes?.already_paid) {
-        await sendTransactionalEmail(admin, {
-          templateCode: 'payment_captured_confirmation',
-          to: customer.email,
-          subject: `ZOVII Order Confirmed — ${confirmRes.order_number}`,
-          html: `<p>Hi ${customer.full_name || 'Customer'},</p><p>Your payment of ₹${(Number(payment.amount) / 100).toFixed(2)} for order <strong>${confirmRes.order_number}</strong> has been verified (Payment ID: ${payment.id}).</p>`,
-          entityType: 'orders',
-          entityId: orderId,
-        });
+        try {
+          await sendTransactionalEmail(admin, {
+            templateCode: 'payment_captured_confirmation',
+            to: customer.email,
+            subject: `ZOVII Order Confirmed — ${confirmRes.order_number}`,
+            html: `<p>Hi ${customer.full_name || 'Customer'},</p><p>Your payment of ₹${(Number(payment.amount) / 100).toFixed(2)} for order <strong>${confirmRes.order_number}</strong> has been verified (Payment ID: ${payment.id}).</p>`,
+            entityType: 'orders',
+            entityId: orderId,
+          });
+        } catch {
+          // Do not fail verified payment confirmation if optional email logging fails
+        }
       }
 
       return jsonResponse(req, {
