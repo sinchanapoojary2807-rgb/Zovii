@@ -155,3 +155,14 @@
 - **Test & Build Results:**
   - `npm test` (`vitest run`): **9 files passed (9), 48/48 tests passed**.
   - `npm run build` (`vite build`): **1,717 modules transformed in 10.74s**.
+
+
+## 2026-12-09 — `razorpay-webhook` Hardening, Refund RPC Fix & 12-Case Webhook Test Suite
+
+- **Changes:**
+  - Extracted & hardened `supabase/functions/razorpay-webhook/handler.ts` (`index.ts` thin Deno entrypoint): strict raw-body HMAC verification, insert-first duplicate/concurrent `409` protection on `(provider, environment, event_id)`, failed-event retry reclamation with `retry_count` increment, explicit error checks on every SELECT/INSERT/UPDATE/RPC, `payment_attempts` amount/currency/cross-order replay validation, refund currency/balance validation, and `'ignored'` marking for unsupported events.
+  - Added optional additive SQL migration `supabase/migrations/20261209_08_fix_failed_refund_status_rpc.sql` so `record_payment_refund()` restores `captured`/`paid` cleanly when a `refund.failed` event brings active refunds back to `0`.
+  - Added `src/test/razorpayWebhook.test.js` covering all 12 required payment, concurrency, mismatch, refund, and DB failure scenarios.
+- **Test & Build Results:**
+  - `npm test` (`vitest run`): **10 files passed (10), 60/60 tests passed**.
+  - `npm run build` (`vite build`): **1,717 modules transformed in 7.24s, `DIST_ACTUAL_SECRET_HITS=0`**.
