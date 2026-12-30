@@ -41,7 +41,8 @@ export function CategoriesDirectoryPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {parents.map((parent) => {
               const subs = categories.filter((c) => c.parent_id === parent.id);
-              const imgSrc = parent.image_resolved_url || parent.image || LOCAL_CATEGORY_IMAGES[parent.slug] || '';
+              const rawParentImg = parent.image_resolved_url || parent.image || '';
+              const imgSrc = rawParentImg && !rawParentImg.toLowerCase().endsWith('.svg') ? rawParentImg : LOCAL_CATEGORY_IMAGES[parent.slug] || '';
               return (
                 <div key={parent.id || parent.slug} className="rounded-lg border border-border bg-surface p-5 space-y-4 transition-shadow hover:shadow-subtle">
                   <Link to={`/category/${parent.slug}`} className="flex items-center gap-4 group">
@@ -67,7 +68,8 @@ export function CategoriesDirectoryPage() {
                   {subs.length > 0 && (
                     <div className="flex flex-wrap gap-2 border-t border-border pt-3">
                       {subs.map((sub) => {
-                        const subImg = sub.image_resolved_url || LOCAL_CATEGORY_IMAGES[sub.slug] || '';
+                        const rawSubImg = sub.image_resolved_url || '';
+                        const subImg = rawSubImg && !rawSubImg.toLowerCase().endsWith('.svg') ? rawSubImg : LOCAL_CATEGORY_IMAGES[sub.slug] || '';
                         return (
                           <Link
                             key={sub.id}

@@ -1,7 +1,7 @@
 # CURRENT_STATE.md — ZOVII Admin Panel & Customer Website
 
-> **Last Updated:** 2026-12-09 13:04 IST
-> **Active Phase:** Step 8 Verification Deploy Check — `create-razorpay-order` Live (`200`), `verify-razorpay-payment` Blocked by CLI `403` Account Privilege
+> **Last Updated:** 2026-12-30 19:45 IST
+> **Active Phase:** Realistic Category Photography & Homepage `Explore All Departments` Redesign Complete + Verified
 > **Database Execution Status:** Migrations `20261207_06` and `20261207_07` are LIVE (`200`). Live Edge Function probe (`2026-12-09`): `create-razorpay-order` is LIVE (`200`, requires `Authorization` header); `verify-razorpay-payment`, `razorpay-webhook`, `create-razorpay-refund`, `reconcile-razorpay-payments`, and `send-transactional-email` return `404`. Attempting `npx supabase functions deploy verify-razorpay-payment --yes` failed with `FunctionsApiStatusError: 403 (account does not have necessary privileges)`. Live catalog (`19` products) active.
 
 ---
@@ -46,8 +46,11 @@
 
 ---
 
-## 3. Tests Most Recently Executed (2026-12-09)
+- **Realistic 14-Department Homepage Redesign (`ExploreDepartmentsSection`, `public/images/dept-*.jpg`, `showcaseCatalog.js`):**
+  - Replaced SVG category illustrations across all 14 featured departments (`Women's Wear`, `Men's Wear`, `Kids Wear`, `Smartphones`, `Headphones`, `Smartwatches`, `Skincare`, `Makeup`, `Kitchen`, `Furniture`, `Home Decor`, `Sneakers`, `Sandals`, `Watches`) with 14 unique optimized `720×720` realistic product JPGs (`dept-womens-wear.jpg`, `dept-kids-wear.jpg`, `dept-smartphones.jpg`, `dept-headphones.jpg`, `dept-smartwatches.jpg`, `dept-makeup.jpg`, `dept-kitchen.jpg`, `dept-furniture.jpg`, `dept-sneakers.jpg`, `dept-sandals.jpg`, alongside existing `prod-fashion.jpg`, `prod-beauty.jpg`, `prod-home.jpg`, `prod-watch.jpg`).
+  - Built reusable `src/features/storefront/components/ExploreDepartmentsSection.jsx` (`ExploreDepartmentsSection` + `DepartmentCard`) preserving live Supabase category IDs/names/slugs, Warm Editorial Minimalism rounded cream cards, 7-column desktop (`lg:grid-cols-7`), 4-column tablet (`sm:grid-cols-4`), 2-column mobile (`grid-cols-2`), IntersectionObserver entrance animation, smooth hover zoom/arrow nudge, and `prefers-reduced-motion` accessibility.
 
-- `npm test` (`vitest run`) — **10 files, 60/60 tests passed** (0 failed, 0 skipped; includes all 12 scenarios in `src/test/razorpayWebhook.test.js`).
-- `npm run build` (`vite build`) — **Passed** (1,717 modules transformed in 7.24s, 0 chunk warnings; `vendor` 396.87 kB, `index` 272.49 kB).
-- Bundle scan confirmed **0 actual secret literals or private env keys** (`DIST_ACTUAL_SECRET_HITS=0`) in `dist/`.
+## 3. Tests Most Recently Executed (2026-12-30)
+
+- `npm test` (`vitest run`) — **10 files, 61/61 tests passed** (0 failed, 0 skipped; includes 13 tests in `src/test/storefront.test.jsx` verifying all 14 distinct realistic JPG assets and `/category/<slug>` links).
+- `npm run build` (`vite build`) — **Passed** (1,718 modules transformed in 8.36s, 0 chunk warnings; `vendor` 396.87 kB, `index` 275.29 kB).

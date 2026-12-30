@@ -229,9 +229,51 @@ describe('StorefrontLayout, HomePage & ProductDetailPage Upgrades', () => {
     expect(screen.getByRole('heading', { name: /Featured Brands/i })).toBeInTheDocument();
 
     const shoePromoImg = screen.getByAltText('Footwear and fashion picks');
-    expect(shoePromoImg).toHaveAttribute('src', '/images/prod-shoes.svg');
+    expect(shoePromoImg).toHaveAttribute('src', '/images/dept-sneakers.jpg');
     const elecPromoImg = screen.getByAltText('Electronics and audio collection');
-    expect(elecPromoImg).toHaveAttribute('src', '/images/prod-electronics.svg');
+    expect(elecPromoImg).toHaveAttribute('src', '/images/dept-headphones.jpg');
+  });
+
+  it('renders all 14 Explore All Departments cards with unique realistic JPGs, category routes, and Shop all link', async () => {
+    const { ExploreDepartmentsSection } = await import('../features/storefront/components/ExploreDepartmentsSection');
+    const mockDbCategories = DEPARTMENT_SPOTLIGHT_TILES.slice(0, 14).map((d, i) => ({
+      id: `db-cat-${i + 1}`,
+      slug: d.slug,
+      name: d.name,
+      image_resolved_url: '',
+    }));
+
+    const { container } = renderWithStoreProviders(
+      <Routes>
+        <Route path="/" element={<ExploreDepartmentsSection dbCategories={mockDbCategories} />} />
+      </Routes>
+    );
+
+    expect(screen.getByRole('heading', { name: 'Explore All Departments' })).toBeInTheDocument();
+    expect(screen.getByText(/Mobiles, dresses, skincare, makeup, kitchen, furniture, jewellery, travel, fitness & more/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Shop all/i })).toHaveAttribute('href', '/shop');
+
+    const first14 = DEPARTMENT_SPOTLIGHT_TILES.slice(0, 14);
+    const seenImgs = new Set();
+    const publicDir = path.resolve(process.cwd(), 'public');
+
+    first14.forEach((dept, idx) => {
+      const link = container.querySelector(`a[href="/category/${dept.slug}"]`);
+      expect(link, `Missing link for ${dept.slug}`).not.toBeNull();
+      expect(link).toHaveAttribute('data-category-id', `db-cat-${idx + 1}`);
+      expect(link.textContent).toContain(dept.name);
+      expect(link.textContent).toContain(dept.subtitle);
+
+      const img = link.querySelector('img');
+      expect(img).not.toBeNull();
+      const src = img.getAttribute('src');
+      expect(src).toMatch(/\.jpg$/i);
+      expect(seenImgs.has(src), `Duplicate image ${src} on ${dept.slug}`).toBe(false);
+      seenImgs.add(src);
+
+      const fullPath = path.join(publicDir, src.replace(/^\//, ''));
+      expect(fs.existsSync(fullPath), `Missing JPEG on disk: ${src}`).toBe(true);
+    });
   });
 
   it('renders ProductDetailPage separated Colour/Size selectors, verified GST breakdown, and Buy Now routing', async () => {
@@ -355,7 +397,7 @@ describe('StorefrontLayout, HomePage & ProductDetailPage Upgrades', () => {
     await waitFor(() => {
       expect(fashionImg).toHaveAttribute('src', '/images/prod-fashion.jpg');
     });
-    expect(screen.getByAltText('Footwear')).toHaveAttribute('src', '/images/prod-shoes.svg');
+    expect(screen.getByAltText('Footwear')).toHaveAttribute('src', '/images/dept-sneakers.jpg');
   });
 
   it('renders ShopPage banners, category strip, live products, facets, and removable filter chips', async () => {

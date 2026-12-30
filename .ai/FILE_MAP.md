@@ -58,7 +58,7 @@
 
 ## 5. Feature Modules (`src/features/`)
 
-- **Customer Storefront (`src/features/storefront/`):** `components/StorefrontLayout.jsx`, `components/ProductCard.jsx`, `data/showcaseCatalog.js`, `HomePage.jsx`, `ShopPage.jsx`, `CategoriesDirectoryPage.jsx`, `BrandsDirectoryPage.jsx`, `ProductDetailPage.jsx`, `CartPage.jsx`, `WishlistPage.jsx`, `CheckoutPage.jsx`, `OrderSuccessPage.jsx`, `InfoPage.jsx`.
+- **Customer Storefront (`src/features/storefront/`):** `components/StorefrontLayout.jsx`, `components/ProductCard.jsx`, `components/ExploreDepartmentsSection.jsx`, `data/showcaseCatalog.js`, `HomePage.jsx`, `ShopPage.jsx`, `CategoriesDirectoryPage.jsx`, `BrandsDirectoryPage.jsx`, `ProductDetailPage.jsx`, `CartPage.jsx`, `WishlistPage.jsx`, `CheckoutPage.jsx`, `OrderSuccessPage.jsx`, `InfoPage.jsx`.
 - **Customer Account (`src/features/account/`):** `CustomerAuthPages.jsx` (login, register, forgot/reset password), `AccountPortalPages.jsx` (profile, addresses, orders, tracking, reviews).
 - **Admin Panel (`src/features/`):** `auth/`, `dashboard/`, `products/`, `variants/`, `brands/`, `categories/`, `suppliers/`, `inventory/`, `orders/`, `customers/`, `coupons/`, `promotions/`, `taxes/`, `payments/`, `shipping/`, `banners/`, `settings/`, `notifications/`, `staff/`, `activity-logs/`.
 

@@ -16,13 +16,13 @@ import { usePageMetadata } from '../../utils/seo';
 import { getRecentlyViewed } from '../../utils/recentlyViewed';
 import { formatCurrency } from '../../utils/formatters';
 import { ProductCard } from './components/ProductCard';
+import { ExploreDepartmentsSection } from './components/ExploreDepartmentsSection';
 import { Skeleton } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { ErrorState } from '../../components/feedback/States';
 import {
   DEFAULT_CATEGORY_TILES,
-  DEPARTMENT_SPOTLIGHT_TILES,
   LOCAL_CATEGORY_IMAGES,
   applyLocalCategoryImageFallback,
   LOCAL_HERO_SLIDES,
@@ -154,7 +154,10 @@ export function HomePage() {
         id: c.id,
         slug: c.slug,
         name: c.name,
-        image: c.image_resolved_url || LOCAL_CATEGORY_IMAGES[c.slug] || '/images/prod-fashion.jpg',
+        image:
+          c.image_resolved_url && !c.image_resolved_url.toLowerCase().endsWith('.svg')
+            ? c.image_resolved_url
+            : LOCAL_CATEGORY_IMAGES[c.slug] || '/images/prod-fashion.jpg',
       }))
     : DEFAULT_CATEGORY_TILES;
 
@@ -302,39 +305,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Shop All Departments Visual Showcase Strip (Every Shopping Item Type) */}
-      <section className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10 pb-8 sm:pb-10">
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          <div>
-            <h2 className="font-serif text-xl sm:text-2xl font-medium text-ink">Explore All Departments</h2>
-            <p className="text-xs text-ink-muted mt-0.5">Mobiles, dresses, skincare, makeup, kitchen, furniture, jewellery, travel, fitness &amp; more</p>
-          </div>
-          <Link to="/shop" className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-ink underline underline-offset-4">
-            Shop all <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 gap-3 sm:gap-4">
-          {DEPARTMENT_SPOTLIGHT_TILES.slice(0, 14).map((dept) => (
-            <Link
-              key={dept.slug}
-              to={`/category/${dept.slug}`}
-              className="group rounded-md border border-border/80 bg-surface p-2 transition-all hover:border-sage-dark hover:shadow-subtle"
-            >
-              <div className="aspect-square w-full overflow-hidden rounded bg-[#FBF9F5]">
-                <img
-                  src={dept.image}
-                  alt={dept.name}
-                  loading="lazy"
-                  onError={(e) => applyLocalCategoryImageFallback(e, dept.slug)}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-              <p className="mt-2 text-xs font-medium text-ink truncate group-hover:text-sage-dark">{dept.name}</p>
-              <p className="text-[11px] text-ink-muted truncate">{dept.subtitle}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* Explore All Departments Visual Showcase (Realistic 14-Department Grid) */}
+      <ExploreDepartmentsSection dbCategories={data?.categories || []} />
 
       {/* Special Offers & Active Promotions Strip */}
       <section className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10 py-4">
@@ -376,7 +348,7 @@ export function HomePage() {
                   </div>
                 </div>
                 <div className="aspect-[4/3] sm:aspect-auto bg-surface-muted">
-                  <img src="/images/prod-shoes.svg" alt="Footwear and fashion picks" loading="lazy" className="h-full w-full object-cover" />
+                  <img src="/images/dept-sneakers.jpg" alt="Footwear and fashion picks" loading="lazy" className="h-full w-full object-cover" />
                 </div>
               </div>
 
@@ -392,7 +364,7 @@ export function HomePage() {
                   </div>
                 </div>
                 <div className="aspect-[4/3] sm:aspect-auto bg-surface-muted">
-                  <img src="/images/prod-electronics.svg" alt="Electronics and audio collection" loading="lazy" className="h-full w-full object-cover" />
+                  <img src="/images/dept-headphones.jpg" alt="Electronics and audio collection" loading="lazy" className="h-full w-full object-cover" />
                 </div>
               </div>
             </>

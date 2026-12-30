@@ -166,3 +166,15 @@
 - **Test & Build Results:**
   - `npm test` (`vitest run`): **10 files passed (10), 60/60 tests passed**.
   - `npm run build` (`vite build`): **1,717 modules transformed in 7.24s, `DIST_ACTUAL_SECRET_HITS=0`**.
+
+
+## 2026-12-30 — Realistic Category Photography & `Explore All Departments` Homepage Redesign
+
+- **Changes:**
+  - Generated/sourced and optimized (`720×720` JPEG, 32–90 KB) 10 new realistic studio photographs in `public/images/` (`dept-womens-wear.jpg`, `dept-kids-wear.jpg`, `dept-smartphones.jpg`, `dept-headphones.jpg`, `dept-smartwatches.jpg`, `dept-makeup.jpg`, `dept-kitchen.jpg`, `dept-furniture.jpg`, `dept-sneakers.jpg`, `dept-sandals.jpg`), giving all 14 featured departments unique realistic photos alongside `prod-fashion.jpg`, `prod-beauty.jpg`, `prod-home.jpg`, and `prod-watch.jpg`.
+  - Created reusable `src/features/storefront/components/ExploreDepartmentsSection.jsx` (`ExploreDepartmentsSection` and `DepartmentCard`) with 7-col desktop / 4-col tablet / 2-col mobile responsive grid, subtle hover zoom/elevation/circular arrow nudge, IntersectionObserver reveal animation (`prefers-reduced-motion` compliant), and live Supabase `categories` slug/ID resolution.
+  - Updated `src/features/storefront/HomePage.jsx`, `src/features/storefront/CategoriesDirectoryPage.jsx`, and `src/features/storefront/data/showcaseCatalog.js` to use the new realistic JPGs and upgrade stale `.svg` database placeholder references cleanly.
+  - Extended `src/test/storefront.test.jsx` to verify all 14 cards, unique existing `.jpg` paths, DB category ID bindings, and `/category/<slug>` links.
+- **Test & Build Results:**
+  - `npm test` (`vitest run`): **10 files passed (10), 61/61 tests passed**.
+  - `npm run build` (`vite build`): **1,718 modules transformed in 8.36s**.
